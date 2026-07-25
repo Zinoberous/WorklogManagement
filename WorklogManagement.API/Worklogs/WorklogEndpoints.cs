@@ -18,7 +18,7 @@ internal static class WorklogEndpoints
         group.MapPost("", SaveWorklogAsync);
         group.MapDelete(IdEndpointPattern, DeleteWorklogAsync);
 
-        var attachmentGroup = group.MapGroup("/ticketAttachments").WithTags("TicketAttachments");
+        var attachmentGroup = group.MapGroup("/worklogAttachments").WithTags("WorklogAttachments");
 
         attachmentGroup.MapGet("", GetAttachmentsAsync);
         attachmentGroup.MapGet(IdEndpointPattern, GetAttachmentByIdAsync);

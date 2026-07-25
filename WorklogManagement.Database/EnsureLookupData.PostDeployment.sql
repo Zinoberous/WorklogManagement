@@ -39,7 +39,8 @@ USING
     (4, N'Blocked'),
     (5, N'Done'),
     (6, N'Canceled'),
-    (7, N'Continues')
+    (7, N'Continuous'),
+    (8, N'WithColleague')
 ) AS [source] ([Id], [Name])
     ON [target].[Id] = [source].[Id]
 WHEN MATCHED THEN

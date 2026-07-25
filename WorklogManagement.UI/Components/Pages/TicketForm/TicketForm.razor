@@ -24,7 +24,7 @@
                     {
                         <RadzenIcon Icon="chat" @onclick="ViewModel.OpenStatusNoteDialog" />
                     }
-                    @* TODO: open ticket status log dialog <RadzenIcon Icon="history" /> *@
+                    <RadzenIcon Icon="history" @onclick="ViewModel.OpenStatusLogsDialog" />
                     <RadzenIcon Icon="alarm_on" @onclick="ViewModel.OpenWorklogsDialog" title="@TimeSpent" />
                     <span style="display: flex; cursor: pointer;" @onclick="ViewModel.OpenSubTicketsDialog">
                         <RadzenIcon Icon="library_add_check" />
@@ -60,7 +60,24 @@
             <Dialog @bind-IsOpen="@ViewModel.IsOpenStatusNoteDialog" Title="Anmerkung zum Status">
                 <Editor @bind-Value="ViewModel.StatusNote" Placeholder="Statusanmerkung:" />
             </Dialog>
-            @* TODO: ticket status log dialog *@
+            <Dialog @bind-IsOpen="ViewModel.IsOpenStatusLogsDialog" Title="Statusverlauf">
+                <AsyncContent IsLoading="@ViewModel.LoadStatusLogs">
+                    <FlexCol>
+                        @if (!ViewModel.StatusLogs.Any())
+                        {
+                            <FlexFill>
+                                Keine Einträge vorhanden.
+                            </FlexFill>
+                        }
+                        @foreach (var statusLog in ViewModel.StatusLogs)
+                        {
+                            <TicketFormStatusLogEntry @key="statusLog.Id" StatusLog="@statusLog" OnEdit="@ViewModel.SaveStatusLogAsync" />
+                        }
+                        @* leerer Editor, dient dazu die Breite vom Dialog einheitlich zu halten *@
+                        <Editor style="visibility: hidden; height: 0;" />
+                    </FlexCol>
+                </AsyncContent>
+            </Dialog>
             <Dialog @bind-IsOpen="ViewModel.IsOpenWorklogsDialog" Title="@TimeSpent">
                 <FlexCol>
                     <RadzenButton Text="Hinzufügen" Click="() => ViewModel.SaveWorklogAsync()" Style="width: fit-content;" />
@@ -76,7 +93,7 @@
                 <FlexCol>
                     @foreach (var ticket in ViewModel.SubTickets)
                     {
-                        <TicketFormSubTicketEnzry @key="ticket.Id" Ticket="@ticket" />
+                        <TicketFormSubTicketEntry @key="ticket.Id" Ticket="@ticket" />
                     }
                     @* leerer Editor, dient dazu die Breite vom Dialog einheitlich zu halten *@
                     <Editor style="visibility: hidden; height: 0;" />

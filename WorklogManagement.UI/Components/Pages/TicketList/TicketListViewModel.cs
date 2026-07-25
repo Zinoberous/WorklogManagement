@@ -1,6 +1,7 @@
 ﻿using Blazored.LocalStorage;
 using WorklogManagement.Shared.Enums;
 using WorklogManagement.Shared.Models;
+using WorklogManagement.UI.Common;
 using WorklogManagement.UI.Components.Pages.Base;
 using WorklogManagement.UI.Services;
 
@@ -17,7 +18,7 @@ public class TicketListViewModel(IDataService dataService, IPopupService popupSe
 
     public void OpenNewDialog() => IsOpenNewDialog = true;
 
-    public static IDictionary<TicketStatus, string> StatusFilterOptions => Enum.GetValues<TicketStatus>().ToDictionary(x => x, x => x.ToString());
+    public static IDictionary<TicketStatus, string> StatusFilterOptions => Enum.GetValues<TicketStatus>().ToDictionary(x => x, x => Constants.TicketStatusLabels[x]);
 
     public IList<TicketStatus> StatusFilter
     {
@@ -34,6 +35,7 @@ public class TicketListViewModel(IDataService dataService, IPopupService popupSe
         TicketStatus.Running,
         TicketStatus.Paused,
         TicketStatus.Blocked,
+        TicketStatus.WithColleague,
         //TicketStatus.Done,
         //TicketStatus.Canceled,
         TicketStatus.Continuous,
@@ -156,7 +158,7 @@ public class TicketListViewModel(IDataService dataService, IPopupService popupSe
         // nur wenn neuer Eintrag
         if (savedTicket.Id != ticket.Id)
         {
-            _popupService.Success($"Tichet {savedTicket.Id} wurde gespeichert");
+            _popupService.Success($"Ticket {savedTicket.Id} wurde gespeichert");
         }
 
         await LoadPageAsync(true);

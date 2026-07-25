@@ -29,6 +29,11 @@ public record Ticket : DTO.Ticket
 
     internal static Ticket Map(DB.Ticket ticket)
     {
+        var currentStatusLog = ticket.TicketStatusLogs
+            .OrderBy(x => x.StartedAt)
+            .ThenBy(x => x.Id)
+            .Last();
+
         return new()
         {
             Id = ticket.Id,
@@ -38,8 +43,8 @@ public record Ticket : DTO.Ticket
             Title = ticket.Title,
             Description = ticket.Description,
             Status = (TicketStatus)ticket.TicketStatusId,
-            StatusStartedAt = ticket.TicketStatusLogs.Last().StartedAt,
-            StatusNote = ticket.TicketStatusLogs.Last().Note,
+            StatusStartedAt = currentStatusLog.StartedAt,
+            StatusNote = currentStatusLog.Note,
             CreatedAt = ticket.CreatedAt,
             TimeSpent = TimeSpan.FromTicks(ticket.Worklogs.Sum(x => x.TimeSpent.Ticks)),
             Attachments = [.. ticket.TicketAttachments.Select(TicketAttachment.Map)],
@@ -99,7 +104,12 @@ public record Ticket : DTO.Ticket
                 await context.TicketStatusLogs.AddAsync(statusLog);
             }
 
-            ticket.TicketStatusLogs.Last().Note = StatusNote;
+            var currentStatusLog = ticket.TicketStatusLogs
+                .OrderBy(x => x.StartedAt)
+                .ThenBy(x => x.Id)
+                .Last();
+
+            currentStatusLog.Note = StatusNote;
 
             await context.SaveChangesAsync();
         }

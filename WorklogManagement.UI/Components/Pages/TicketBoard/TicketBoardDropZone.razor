@@ -21,6 +21,9 @@
                 <RadzenDropZone Value="@TicketStatus.Paused" class="@($"status-{TicketStatus.Paused.ToString().ToLowerInvariant()} rz-display-flex rz-flex-column rz-p-4")">
                     <RadzenText TextStyle="TextStyle.Subtitle2">Pausiert</RadzenText>
                 </RadzenDropZone>
+                <RadzenDropZone Value="@TicketStatus.WithColleague" class="@($"status-{TicketStatus.WithColleague.ToString().ToLowerInvariant()} rz-display-flex rz-flex-column rz-p-4")">
+                    <RadzenText TextStyle="TextStyle.Subtitle2">Beim Kollegen</RadzenText>
+                </RadzenDropZone>
                 <RadzenDropZone Value="@TicketStatus.Todo" class="@($"status-{TicketStatus.Todo.ToString().ToLowerInvariant()} rz-display-flex rz-flex-column rz-p-4")">
                     <RadzenText TextStyle="TextStyle.Subtitle2">Zu Erledigen</RadzenText>
                 </RadzenDropZone>

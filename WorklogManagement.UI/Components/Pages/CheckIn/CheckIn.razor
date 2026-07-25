@@ -28,7 +28,7 @@
                         ExpectedChanged="@(expected => ViewModel.SaveWorkTimeAsync(workTime with { Expected = expected }))"
                         Note="@workTime.Note"
                         NoteChanged="@(note => ViewModel.SaveWorkTimeAsync(workTime with { Note = note }))"
-                        OnDelte="@(() => ViewModel.DeleteWorkTimeAsync(workTime))"
+                        OnDelete="@(() => ViewModel.DeleteWorkTimeAsync(workTime))"
                     />
                 }
                 @foreach (var absence in ViewModel.Absences)
@@ -40,7 +40,7 @@
                         ActualChanged="@(duration => ViewModel.SaveAbsenceAsync(absence with { Duration = duration }))"
                         Note="@absence.Note"
                         NoteChanged="@(note => ViewModel.SaveAbsenceAsync(absence with { Note = note }))"
-                        OnDelte="@(() => ViewModel.DeleteAbsenceAsync(absence))"
+                        OnDelete="@(() => ViewModel.DeleteAbsenceAsync(absence))"
                     />
                 }
             </FlexCol>

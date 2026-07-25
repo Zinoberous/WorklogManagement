@@ -58,6 +58,22 @@ public class TicketFormViewModel(IDataService dataService, INavigationService na
 
     public void OpenStatusNoteDialog() => IsOpenStatusNoteDialog = true;
 
+    public bool LoadStatusLogs { get; set => SetValue(ref field, value); } = false;
+
+    public IEnumerable<TicketStatusLog> StatusLogs
+    {
+        get => field.OrderByDescending(x => x.StartedAt).ThenByDescending(x => x.Id);
+        set => SetValue(ref field, value);
+    } = [];
+
+    public bool IsOpenStatusLogsDialog { get; set => SetValue(ref field, value); } = false;
+
+    public async Task OpenStatusLogsDialog()
+    {
+        IsOpenStatusLogsDialog = true;
+        await LoadStatusLogsAsync(_ticket.Id);
+    }
+
     public TimeSpan TimeSpent => TimeSpan.FromTicks(Worklogs.Sum(x => x.TimeSpent.Ticks));
 
     public IEnumerable<Worklog> Worklogs
@@ -98,6 +114,7 @@ public class TicketFormViewModel(IDataService dataService, INavigationService na
 
         IsOpenAttachmentsDialog = false;
         IsOpenStatusNoteDialog = false;
+        IsOpenStatusLogsDialog = false;
         IsOpenWorklogsDialog = false;
         IsOpenSubTicketsDialog = false;
 
@@ -129,11 +146,54 @@ public class TicketFormViewModel(IDataService dataService, INavigationService na
         SubTickets = [.. (await _dataService.GetTicketsAsync(0, 0, $"RefId == {ticketId}")).Items];
     }
 
+    private async Task LoadStatusLogsAsync(int ticketId)
+    {
+        LoadStatusLogs = true;
+
+        try
+        {
+            StatusLogs = await _dataService.GetTicketStatusLogsAsync(ticketId);
+        }
+        catch
+        {
+            _popupService.Error("Fehler beim Laden vom Statusverlauf!");
+        }
+        finally
+        {
+            LoadStatusLogs = false;
+        }
+    }
+
     private async Task SaveTicketAsync(Ticket ticket)
     {
         _ticket = ticket;
 
         await _dataService.SaveTicketAsync(ticket);
+    }
+
+    public async Task<bool> SaveStatusLogAsync(TicketStatusLog statusLog)
+    {
+        TicketStatusLog savedStatusLog;
+
+        try
+        {
+            savedStatusLog = await _dataService.SaveTicketStatusLogAsync(statusLog);
+        }
+        catch
+        {
+            _popupService.Error("Fehler beim Speichern vom Statuskommentar!");
+            return false;
+        }
+
+        if (StatusLogs.FirstOrDefault()?.Id == savedStatusLog.Id)
+        {
+            _ticket.StatusNote = savedStatusLog.Note;
+            OnPropertyChanged(nameof(StatusNote));
+        }
+
+        StatusLogs = [.. StatusLogs.Where(x => x.Id != statusLog.Id).Append(savedStatusLog)];
+
+        return true;
     }
 
     public async Task<bool> DeleteTicketAsync()

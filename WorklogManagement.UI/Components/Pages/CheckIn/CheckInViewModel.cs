@@ -135,8 +135,11 @@ public class CheckInViewModel(IDataService dataService, INavigationService navig
             _popupService.Success($"{Constants.WorkTimeLabels[workTime.Type]}-Eintrag wurde gespeichert");
         }
 
-        WorkTimes = [.. WorkTimes.Select(x => x.Id == savedWorkTime.Id ? savedWorkTime : x)];
-        DatesWithWorkTimes = [.. DatesWithWorkTimes.Append(SelectedDate).Distinct()];
+        WorkTimes = [.. WorkTimes.Any(x => x.Id == savedWorkTime.Id)
+            ? WorkTimes.Select(x => x.Id == savedWorkTime.Id ? savedWorkTime : x)
+            : WorkTimes.Append(savedWorkTime)];
+
+        DatesWithWorkTimes = [.. DatesWithWorkTimes.Append(savedWorkTime.Date).Distinct()];
 
         return true;
     }
@@ -190,8 +193,11 @@ public class CheckInViewModel(IDataService dataService, INavigationService navig
             _popupService.Success($"{Constants.AbsenceLabels[absence.Type]}-Eintrag wurde gespeichert");
         }
 
-        Absences = [.. Absences.Select(x => x.Id == savedAbsence.Id ? savedAbsence : x)];
-        DatesWithAbsences = [.. DatesWithAbsences.Append(SelectedDate).Distinct()];
+        Absences = [.. Absences.Any(x => x.Id == savedAbsence.Id)
+            ? Absences.Select(x => x.Id == savedAbsence.Id ? savedAbsence : x)
+            : Absences.Append(savedAbsence)];
+
+        DatesWithAbsences = [.. DatesWithAbsences.Append(savedAbsence.Date).Distinct()];
 
         return true;
     }

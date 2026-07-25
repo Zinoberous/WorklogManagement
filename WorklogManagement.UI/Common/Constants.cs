@@ -39,6 +39,18 @@ internal static class Constants
 
     private const string Black = "black";
 
+    internal static readonly Dictionary<TicketStatus, string> TicketStatusLabels = new()
+    {
+        { TicketStatus.Todo, "Zu erledigen" },
+        { TicketStatus.Running, "In Bearbeitung" },
+        { TicketStatus.Paused, "Pausiert" },
+        { TicketStatus.Blocked, "Blockiert" },
+        { TicketStatus.Done, "Erledigt" },
+        { TicketStatus.Canceled, "Abgebrochen" },
+        { TicketStatus.Continuous, "Dauerauftrag" },
+        { TicketStatus.WithColleague, "Beim Kollegen" },
+    };
+
     internal static readonly Dictionary<TicketStatus, string> TicketStatusColor = new()
     {
         { TicketStatus.Todo, Black },
@@ -48,6 +60,7 @@ internal static class Constants
         { TicketStatus.Done, Black },
         { TicketStatus.Canceled, "white" },
         { TicketStatus.Continuous, Black },
+        { TicketStatus.WithColleague, Black },
     };
 
     internal static readonly Dictionary<TicketStatus, string> TicketStatusBgColor = new()
@@ -58,7 +71,8 @@ internal static class Constants
         { TicketStatus.Blocked, "lightcoral" },
         { TicketStatus.Done, "lightgreen" },
         { TicketStatus.Canceled, "darkred" },
-        { TicketStatus.Continuous, "lightblue" },
+        { TicketStatus.Continuous, "plum" },
+        { TicketStatus.WithColleague, "lightblue" },
     };
 
     internal static readonly IEnumerable<TicketStatus> TicketStatusDone = [

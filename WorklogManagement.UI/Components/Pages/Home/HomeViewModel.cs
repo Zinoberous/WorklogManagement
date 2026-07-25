@@ -112,7 +112,7 @@ public class HomeViewModel(IDataService dataService, IPopupService popupService)
         }
         catch
         {
-            _popupService.Error($"Fehler beim Laden der Kalendarstatistiken für {SelectedYear}!");
+            _popupService.Error($"Fehler beim Laden der Kalenderstatistiken für {SelectedYear}!");
 
             Dictionary<CalendarEntryType, int> calendarStatistics = [];
 

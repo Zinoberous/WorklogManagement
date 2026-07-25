@@ -9,4 +9,5 @@ public enum TicketStatus
     Done = 5,
     Canceled = 6,
     Continuous = 7,
+    WithColleague = 8,
 }

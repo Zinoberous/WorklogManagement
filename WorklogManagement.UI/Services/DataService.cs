@@ -196,17 +196,17 @@ public class DataService(ILoggerService<DataService> logger, IHttpClientFactory 
     {
         Dictionary<string, string> queryParams = new()
         {
-            { "ticketId", ticketId.ToString() }
+            { "filter", $"TicketId == {ticketId}" }
         };
 
-        var page = await ExecuteWithDataStateAsync<Page<TicketStatusLog>>(HttpMethod.Get, "ticketStatusLogs", queryParams, cancellationToken: cancellationToken);
+        var page = await ExecuteWithDataStateAsync<Page<TicketStatusLog>>(HttpMethod.Get, "tickets/ticketStatusLogs", queryParams, cancellationToken: cancellationToken);
 
         return [.. page.Items];
     }
 
     public async Task<TicketStatusLog> SaveTicketStatusLogAsync(TicketStatusLog ticketStatusLog, CancellationToken cancellationToken = default)
     {
-        return await ExecuteWithDataStateAsync<TicketStatusLog>(HttpMethod.Post, "ticketStatusLogs", content: ticketStatusLog, cancellationToken: cancellationToken);
+        return await ExecuteWithDataStateAsync<TicketStatusLog>(HttpMethod.Post, "tickets/ticketStatusLogs", content: ticketStatusLog, cancellationToken: cancellationToken);
     }
 
     #endregion

@@ -1,4 +1,4 @@
--- Todo, Running, Paused, Blocked, Done, Canceled, Continues
+-- Todo, Running, Paused, Blocked, Done, Canceled, Continuous, WithColleague
 CREATE TABLE [dbo].[TicketStatus] (
     [Id]         INT            NOT NULL,
     [Name]       NVARCHAR (255) NOT NULL,

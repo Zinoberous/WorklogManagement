@@ -3,7 +3,7 @@ using WorklogManagement.Shared.Models;
 
 namespace WorklogManagement.UI.Components.Pages.TicketForm;
 
-public partial class TicketFormSubTicketEnzry
+public partial class TicketFormSubTicketEntry
 {
     [Parameter]
     public required Ticket Ticket { get; set; }

@@ -59,5 +59,5 @@ public partial class CheckInEntry
     }
 
     [Parameter]
-    public EventCallback OnDelte { get; set; }
+    public EventCallback OnDelete { get; set; }
 }

@@ -18,7 +18,7 @@ public partial class TicketStatusDropDown
     private ITicketStatusService TicketStatusService { get; set; } = null!;
 
     private IDictionary<TicketStatus, string> TicketStatusChangeOptions
-        => TicketStatusService.GetNextStatusOptions(Value).ToDictionary(x => x, x => x.ToString());
+        => TicketStatusService.GetNextStatusOptions(Value).ToDictionary(x => x, x => Constants.TicketStatusLabels[x]);
 
     private string StatusStyle => $"color: {Constants.TicketStatusColor[Value]}; background-color: {Constants.TicketStatusBgColor[Value]}";
 

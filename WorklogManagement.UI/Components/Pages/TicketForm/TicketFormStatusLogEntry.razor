@@ -1,0 +1,20 @@
+<FlexCol Style="gap: 0;">
+    <FlexRow>
+        <div style="width: 125px;">@($"{StartedAtLocal:dd.MM.yyyy HH:mm}")</div>
+        <TicketStatusEntry Status="@StatusLog.Status" />
+        @if (string.IsNullOrEmpty(StatusLog.Note))
+        {
+            <RadzenIcon Icon="chat_bubble" @onclick="ToggleNote" />
+        }
+        else
+        {
+            <RadzenIcon Icon="chat" @onclick="ToggleNote" />
+        }
+    </FlexRow>
+    <Accordion IsOpen="@ShowNote">
+        <div style="margin-top: calc(var(--rz-row-gap) / 2);">
+            <RadzenLabel Text="Kommentar:" />
+            <Editor @bind-Value="Note" Placeholder="Kommentar:" />
+        </div>
+    </Accordion>
+</FlexCol>

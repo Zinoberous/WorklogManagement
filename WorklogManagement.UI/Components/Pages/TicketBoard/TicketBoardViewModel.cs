@@ -63,6 +63,7 @@ public class TicketBoardViewModel(IDataService dataService, TimeProvider timePro
                 TicketStatus.Running,
                 TicketStatus.Paused,
                 TicketStatus.Blocked,
+                TicketStatus.WithColleague,
                 TicketStatus.Continuous
             ];
 
@@ -99,7 +100,7 @@ public class TicketBoardViewModel(IDataService dataService, TimeProvider timePro
         // nur wenn neuer Eintrag
         if (savedTicket.Id != ticket.Id)
         {
-            _popupService.Success($"Tichet {savedTicket.Id} wurde gespeichert");
+            _popupService.Success($"Ticket {savedTicket.Id} wurde gespeichert");
         }
 
         await LoadTicketsAsync(true);
