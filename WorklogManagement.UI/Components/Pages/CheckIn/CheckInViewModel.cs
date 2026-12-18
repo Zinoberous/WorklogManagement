@@ -1,6 +1,5 @@
 ﻿using Radzen;
-using WorklogManagement.Shared.Models;
-using WorklogManagement.UI.Common;
+using WorklogManagement.UI.Calendar;
 using WorklogManagement.UI.Components.Pages.Base;
 using WorklogManagement.UI.Services;
 
@@ -17,13 +16,13 @@ public class CheckInViewModel(IDataService dataService, INavigationService navig
     public void OpenNewDialog() => IsOpenNewDialog = true;
 
     public IEnumerable<string> UsedTypes => [
-        .. WorkTimes.Select(x => Constants.WorkTimeLabels[x.Type]),
-        .. Absences.Select(x => Constants.AbsenceLabels[x.Type])
+        .. WorkTimes.Select(x => CalendarPresentation.WorkTimeLabels[x.Type]),
+        .. Absences.Select(x => CalendarPresentation.AbsenceLabels[x.Type])
     ];
 
     public bool CreateNewDisabled =>
-        Constants.WorkTimeLabels.Values
-        .Concat(Constants.AbsenceLabels.Values)
+        CalendarPresentation.WorkTimeLabels.Values
+        .Concat(CalendarPresentation.AbsenceLabels.Values)
         .Count() == UsedTypes.Count();
 
     public DateOnly SelectedDate
@@ -132,7 +131,7 @@ public class CheckInViewModel(IDataService dataService, INavigationService navig
         // nur wenn neuer Eintrag
         if (savedWorkTime.Id != workTime.Id)
         {
-            _popupService.Success($"{Constants.WorkTimeLabels[workTime.Type]}-Eintrag wurde gespeichert");
+            _popupService.Success($"{CalendarPresentation.WorkTimeLabels[workTime.Type]}-Eintrag wurde gespeichert");
         }
 
         WorkTimes = [.. WorkTimes.Any(x => x.Id == savedWorkTime.Id)
@@ -168,7 +167,7 @@ public class CheckInViewModel(IDataService dataService, INavigationService navig
             DatesWithWorkTimes = [.. DatesWithWorkTimes.Where(x => x != SelectedDate)];
         }
 
-        _popupService.Info($"{Constants.WorkTimeLabels[workTime.Type]}-Eintrag wurde gelöscht!");
+        _popupService.Info($"{CalendarPresentation.WorkTimeLabels[workTime.Type]}-Eintrag wurde gelöscht!");
 
         return true;
     }
@@ -190,7 +189,7 @@ public class CheckInViewModel(IDataService dataService, INavigationService navig
         // nur wenn neuer Eintrag
         if (savedAbsence.Id != absence.Id)
         {
-            _popupService.Success($"{Constants.AbsenceLabels[absence.Type]}-Eintrag wurde gespeichert");
+            _popupService.Success($"{CalendarPresentation.AbsenceLabels[absence.Type]}-Eintrag wurde gespeichert");
         }
 
         Absences = [.. Absences.Any(x => x.Id == savedAbsence.Id)
@@ -226,7 +225,7 @@ public class CheckInViewModel(IDataService dataService, INavigationService navig
             DatesWithAbsences = [.. DatesWithAbsences.Where(x => x != SelectedDate)];
         }
 
-        _popupService.Info($"{Constants.AbsenceLabels[absence.Type]}-Eintrag wurde gelöscht!");
+        _popupService.Info($"{CalendarPresentation.AbsenceLabels[absence.Type]}-Eintrag wurde gelöscht!");
 
         return true;
     }

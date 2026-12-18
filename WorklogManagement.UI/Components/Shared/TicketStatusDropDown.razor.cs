@@ -1,8 +1,7 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Radzen;
-using WorklogManagement.Shared.Enums;
-using WorklogManagement.UI.Common;
 using WorklogManagement.UI.Services;
+using WorklogManagement.Data.Tickets;
 
 namespace WorklogManagement.UI.Components.Shared;
 
@@ -18,9 +17,9 @@ public partial class TicketStatusDropDown
     private ITicketStatusService TicketStatusService { get; set; } = null!;
 
     private IDictionary<TicketStatus, string> TicketStatusChangeOptions
-        => TicketStatusService.GetNextStatusOptions(Value).ToDictionary(x => x, x => Constants.TicketStatusLabels[x]);
+        => TicketStatusService.GetNextStatusOptions(Value).ToDictionary(x => x, x => TicketPresentation.TicketStatusLabels[x]);
 
-    private string StatusStyle => $"color: {Constants.TicketStatusColor[Value]}; background-color: {Constants.TicketStatusBgColor[Value]}";
+    private string StatusStyle => $"color: {TicketPresentation.TicketStatusColor[Value]}; background-color: {TicketPresentation.TicketStatusBgColor[Value]}";
 
     private void StatusRender(DropDownItemRenderEventArgs<TicketStatus> args)
     {
@@ -34,7 +33,7 @@ public partial class TicketStatusDropDown
             }
             else
             {
-                args.Attributes.Add("style", $"color: {Constants.TicketStatusColor[status]}; background-color: {Constants.TicketStatusBgColor[status]};");
+                args.Attributes.Add("style", $"color: {TicketPresentation.TicketStatusColor[status]}; background-color: {TicketPresentation.TicketStatusBgColor[status]};");
             }
         }
     }

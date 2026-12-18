@@ -2,7 +2,7 @@
 using Microsoft.JSInterop;
 using Radzen;
 using System.Reflection.Metadata;
-using WorklogManagement.Shared.Models;
+using WorklogManagement.Shared;
 using WorklogManagement.UI.Services;
 
 namespace WorklogManagement.UI.Components.Shared;

@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Components;
-using WorklogManagement.Shared.Enums;
-using WorklogManagement.Shared.Models;
+using WorklogManagement.Shared;
+using WorklogManagement.Data.Tickets;
+using Ticket = WorklogManagement.UI.Tickets.Ticket;
+using TicketAttachment = WorklogManagement.UI.Tickets.TicketAttachment;
 
 namespace WorklogManagement.UI.Components.Pages.TicketList;
 

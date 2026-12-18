@@ -3,16 +3,16 @@ using Elastic.Ingest.Elasticsearch.DataStreams;
 using Elastic.Serilog.Sinks;
 using Elastic.Transport;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 using Serilog;
-using Swashbuckle.AspNetCore.SwaggerGen;
+using WorklogManagement.API;
 using WorklogManagement.API.Absences;
-using WorklogManagement.API.Common;
 using WorklogManagement.API.Holidays;
 using WorklogManagement.API.Statistics;
 using WorklogManagement.API.Tickets;
 using WorklogManagement.API.Worklogs;
 using WorklogManagement.API.WorkTimes;
-using WorklogManagement.Data.Context;
+using WorklogManagement.Data;
 using WorklogManagement.Shared;
 
 #if DEBUG
@@ -28,7 +28,6 @@ var config = builder.Configuration;
 config.AddJsonFile("local.settings.json", true);
 
 var attachmentsBaseDir = config.GetValue<string>("AttachmentsDir");
-
 if (!string.IsNullOrWhiteSpace(attachmentsBaseDir))
 {
     Configuration.SetAttachmentsBaseDir(attachmentsBaseDir);
@@ -85,6 +84,8 @@ services.AddCors(options =>
     });
 });
 
+services.ConfigureHttpJsonOptions(options => ApiJson.Configure(options.SerializerOptions));
+
 services.AddEndpointsApiExplorer();
 services.AddSwaggerGen(options =>
 {
@@ -92,26 +93,15 @@ services.AddSwaggerGen(options =>
     options.CustomSchemaIds(type => type.FullName);
 });
 
-
-if (!isDevelopment)
-{
-    services.Configure<SwaggerGenOptions>(options =>
-    {
-        options.SwaggerGeneratorOptions.Servers = [
-            new() { Url = config.GetValue<string>("PathBase") }
-        ];
-    });
-}
-
 services.AddHttpClient();
 
 var connectionString = config.GetConnectionString("WorklogManagement");
 ArgumentException.ThrowIfNullOrEmpty(connectionString);
 
 services
-    .AddDbContext<WorklogManagementContext>(options => options.UseSqlServer(connectionString))
+    .AddDbContext<WorklogManagementDbContext>(options => options.UseNpgsql(connectionString))
     .AddHealthChecks()
-    .AddDbContextCheck<WorklogManagementContext>(
+    .AddDbContextCheck<WorklogManagementDbContext>(
         name: "dbcontext",
         tags: ["db", "sql", "ef"],
         customTestQuery: async (ctx, ct) =>
@@ -132,14 +122,13 @@ if (!isDevelopment)
     app.UseHttpsRedirection();
 }
 
-app.UseSwagger(c =>
+app.UseSwagger(options =>
 {
-    c.PreSerializeFilters.Add((swaggerDoc, httpReq) =>
+    options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_1;
+    options.PreSerializeFilters.Add((document, request) =>
     {
-        var serverUrl = $"https://{httpReq.Host.Value}{httpReq.PathBase}";
-        swaggerDoc.Servers = [
-            new() { Url = serverUrl }
-        ];
+        var pathBase = request.PathBase.ToUriComponent();
+        document.Servers = [new() { Url = string.IsNullOrEmpty(pathBase) ? "/" : pathBase }];
     });
 });
 
@@ -175,7 +164,7 @@ app.Use(async (context, next) =>
     }
 
     var originalBodyStream = context.Response.Body;
-    using MemoryStream resBodyStream = new();
+    await using MemoryStream resBodyStream = new();
     context.Response.Body = resBodyStream;
 
     try

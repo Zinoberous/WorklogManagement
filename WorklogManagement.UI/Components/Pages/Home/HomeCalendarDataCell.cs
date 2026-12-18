@@ -1,4 +1,4 @@
-using WorklogManagement.Shared.Models;
+﻿using WorklogManagement.Shared;
 
 namespace WorklogManagement.UI.Components.Pages.Home;
 

@@ -35,16 +35,10 @@ jobs:
     runs-on: [self-hosted, Linux, X64]
     needs: update
     steps:
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        env:
-          DOTNET_INSTALL_DIR: ${{ runner.temp }}/.dotnet
-        with:
-          dotnet-version: 10.x.x
-          cache: false
-
-      - name: /opt/dotnet/dotnet --info
-        run: /opt/dotnet/dotnet --info
+      - name: Check .NET 11 SDK
+        run: |
+          set -euo pipefail
+          /opt/dotnet/dotnet --list-sdks | grep '^11\.'
 
       - name: Restore API
         run: |

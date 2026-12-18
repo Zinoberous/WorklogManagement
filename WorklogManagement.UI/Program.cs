@@ -100,11 +100,7 @@ services
 
 var app = builder.Build();
 
-if (isDevelopment)
-{
-    app.UseWebAssemblyDebugging();
-}
-else
+if (!isDevelopment)
 {
     app.UseHsts();
     app.UseHttpsRedirection();

@@ -1,6 +1,6 @@
 ﻿<div
     class="ticket-status"
-    style=@($@"color: {Constants.TicketStatusColor[Status]}; background-color: {Constants.TicketStatusBgColor[Status]};")
+    style=@($@"color: {TicketPresentation.TicketStatusColor[Status]}; background-color: {TicketPresentation.TicketStatusBgColor[Status]};")
 >
-    @Constants.TicketStatusLabels[Status]
+    @TicketPresentation.TicketStatusLabels[Status]
 </div>

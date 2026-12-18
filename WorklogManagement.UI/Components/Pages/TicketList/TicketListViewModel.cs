@@ -1,9 +1,9 @@
 ﻿using Blazored.LocalStorage;
-using WorklogManagement.Shared.Enums;
-using WorklogManagement.Shared.Models;
-using WorklogManagement.UI.Common;
+using WorklogManagement.Shared;
 using WorklogManagement.UI.Components.Pages.Base;
 using WorklogManagement.UI.Services;
+using WorklogManagement.Data.Tickets;
+using Ticket = WorklogManagement.UI.Tickets.Ticket;
 
 namespace WorklogManagement.UI.Components.Pages.TicketList;
 
@@ -18,7 +18,7 @@ public class TicketListViewModel(IDataService dataService, IPopupService popupSe
 
     public void OpenNewDialog() => IsOpenNewDialog = true;
 
-    public static IDictionary<TicketStatus, string> StatusFilterOptions => Enum.GetValues<TicketStatus>().ToDictionary(x => x, x => Constants.TicketStatusLabels[x]);
+    public static IDictionary<TicketStatus, string> StatusFilterOptions => Enum.GetValues<TicketStatus>().ToDictionary(x => x, x => TicketPresentation.TicketStatusLabels[x]);
 
     public IList<TicketStatus> StatusFilter
     {

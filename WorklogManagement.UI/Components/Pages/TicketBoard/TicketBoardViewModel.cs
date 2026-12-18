@@ -1,7 +1,8 @@
-﻿using WorklogManagement.Shared.Enums;
-using WorklogManagement.Shared.Models;
+﻿using WorklogManagement.Shared;
 using WorklogManagement.UI.Components.Pages.Base;
 using WorklogManagement.UI.Services;
+using WorklogManagement.Data.Tickets;
+using Ticket = WorklogManagement.UI.Tickets.Ticket;
 
 namespace WorklogManagement.UI.Components.Pages.TicketBoard;
 

@@ -1,8 +1,9 @@
-using Microsoft.EntityFrameworkCore;
-using WorklogManagement.Data.Context;
-using WorklogManagement.Shared.Enums;
-using WorklogManagement.Shared.Models;
-using DB = WorklogManagement.Data.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using WorklogManagement.Data;
+using WorklogManagement.Data.Absences;
+using WorklogManagement.Data.Tickets;
+using WorklogManagement.Data.WorkTimes;
+using WorklogManagement.Shared;
 
 namespace WorklogManagement.API.Statistics;
 
@@ -19,7 +20,7 @@ internal static class StatisticEndpoints
         return app;
     }
 
-    private static async Task<OvertimeInfo> GetOvertime(WorklogManagementContext context)
+    private static async Task<OvertimeInfo> GetOvertime(WorklogManagementDbContext context)
     {
         var totalOvertime = TimeSpan.Zero;
         var officeOvertime = TimeSpan.Zero;
@@ -62,7 +63,7 @@ internal static class StatisticEndpoints
         };
     }
 
-    private static async Task<IDictionary<CalendarEntryType, int>> GetCalendarStatics(WorklogManagementContext context, int? year = null)
+    private static async Task<IDictionary<CalendarEntryType, int>> GetCalendarStatics(WorklogManagementDbContext context, int? year = null)
     {
         static Task<int> CountDistinctDatesAsync(IQueryable<CalendarEntry> entries)
         {
@@ -75,14 +76,14 @@ internal static class StatisticEndpoints
         var rawEntries = context
             .WorkTimes.Select(x => new
             {
-                Type = nameof(DB.WorkTime),
+                Type = nameof(WorkTime),
                 TypeId = x.WorkTimeTypeId,
                 x.Date,
                 DurationSeconds = x.ActualSeconds,
             })
             .Union(context.Absences.Select(x => new
             {
-                Type = nameof(DB.Absence),
+                Type = nameof(Absence),
                 TypeId = x.AbsenceTypeId,
                 x.Date,
                 x.DurationSeconds,
@@ -103,29 +104,29 @@ internal static class StatisticEndpoints
             [CalendarEntryType.Workday] = calendarEntries,
             [CalendarEntryType.Office] = calendarEntries
                 .Where(x =>
-                    x.Type == nameof(DB.WorkTime)
+                    x.Type == nameof(WorkTime)
                     && x.TypeId == (int)WorkTimeType.Office
                     && x.DurationSeconds > 0),
             [CalendarEntryType.Mobile] = calendarEntries
                 .Where(x =>
-                    x.Type == nameof(DB.WorkTime)
+                    x.Type == nameof(WorkTime)
                     && x.TypeId == (int)WorkTimeType.Mobile
                     && x.DurationSeconds > 0),
             [CalendarEntryType.TimeCompensation] = calendarEntries
                 .Where(x =>
-                    x.Type == nameof(DB.WorkTime)
+                    x.Type == nameof(WorkTime)
                     && x.DurationSeconds == 0),
             [CalendarEntryType.Holiday] = calendarEntries
                 .Where(x =>
-                    x.Type == nameof(DB.Absence)
+                    x.Type == nameof(Absence)
                     && x.TypeId == (int)AbsenceType.Holiday),
             [CalendarEntryType.Vacation] = calendarEntries
                 .Where(x =>
-                    x.Type == nameof(DB.Absence)
+                    x.Type == nameof(Absence)
                     && x.TypeId == (int)AbsenceType.Vacation),
             [CalendarEntryType.Ill] = calendarEntries
                 .Where(x =>
-                    x.Type == nameof(DB.Absence)
+                    x.Type == nameof(Absence)
                     && x.TypeId == (int)AbsenceType.Ill)
         };
 
@@ -139,7 +140,7 @@ internal static class StatisticEndpoints
         return result;
     }
 
-    private static async Task<IDictionary<TicketStatus, int>> GetTicketStatistics(WorklogManagementContext context)
+    private static async Task<IDictionary<TicketStatus, int>> GetTicketStatistics(WorklogManagementDbContext context)
     {
         var statistics = await context.Tickets
             .GroupBy(x => x.TicketStatusId)

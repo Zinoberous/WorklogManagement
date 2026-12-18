@@ -1,10 +1,10 @@
 ﻿using System.Reflection.Metadata;
 using Microsoft.AspNetCore.Components;
 using Radzen;
-using WorklogManagement.Shared.Enums;
-using WorklogManagement.Shared.Models;
-using WorklogManagement.UI.Common;
+using WorklogManagement.Shared;
 using WorklogManagement.UI.Services;
+using WorklogManagement.Data.Tickets;
+using Ticket = WorklogManagement.UI.Tickets.Ticket;
 
 namespace WorklogManagement.UI.Components.Shared;
 
@@ -45,7 +45,7 @@ public partial class TicketSearch
             : await DataService.GetTicketsAsync(0, 0, $@"Title.Contains(""{searchText}"")");
 
         Tickets = searchResult.Items
-            .OrderBy(x => Constants.TicketStatusDone.Contains(x.Status) ? 1 : 0)
+            .OrderBy(x => TicketPresentation.TicketStatusDone.Contains(x.Status) ? 1 : 0)
             .ThenBy(x => x.Id);
 
         await InvokeAsync(StateHasChanged);

@@ -1,5 +1,5 @@
-using OneOf;
-using WorklogManagement.Shared.Models;
+﻿using OneOf;
+using WorklogManagement.Shared;
 
 namespace WorklogManagement.UI.Components.Pages.TicketBoard;
 

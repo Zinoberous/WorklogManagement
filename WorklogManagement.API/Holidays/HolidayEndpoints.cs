@@ -1,3 +1,5 @@
+﻿using WorklogManagement.Shared;
+
 namespace WorklogManagement.API.Holidays;
 
 internal static class HolidayEndpoints

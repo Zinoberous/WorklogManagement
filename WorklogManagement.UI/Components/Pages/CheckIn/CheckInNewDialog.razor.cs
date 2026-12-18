@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Radzen;
-using WorklogManagement.Shared.Models;
-using WorklogManagement.UI.Common;
+using WorklogManagement.UI.Calendar;
 
 namespace WorklogManagement.UI.Components.Pages.CheckIn;
 
@@ -25,14 +24,14 @@ public partial class CheckInNewDialog
     } = [];
 
     private IEnumerable<string> TypeOptions => [
-        .. Constants.WorkTimeLabels.Values.Concat(Constants.AbsenceLabels.Values)
+        .. CalendarPresentation.WorkTimeLabels.Values.Concat(CalendarPresentation.AbsenceLabels.Values)
             .Where(value => !UsedTypeOptions.Contains(value))];
 
     private string DefaultSelectedType => TypeOptions.First();
 
     private string SelectedType { get => field ?? DefaultSelectedType; set; }
 
-    private string @TypeStyle => $"color: black; background-color: {Constants.CalendarEntryColor[SelectedType ?? string.Empty]}";
+    private string @TypeStyle => $"color: black; background-color: {CalendarPresentation.CalendarEntryColor[SelectedType ?? string.Empty]}";
 
     private void TypeRender(DropDownItemRenderEventArgs<string> args)
     {
@@ -44,7 +43,7 @@ public partial class CheckInNewDialog
         }
         else if (!string.IsNullOrWhiteSpace(type))
         {
-            args.Attributes.Add("style", $"color: black; background-color: {Constants.CalendarEntryColor[type]};");
+            args.Attributes.Add("style", $"color: black; background-color: {CalendarPresentation.CalendarEntryColor[type]};");
         }
     }
 
@@ -73,11 +72,11 @@ public partial class CheckInNewDialog
     {
         var saved = false;
 
-        if (Constants.WorkTimeLabels.ContainsValue(SelectedType))
+        if (CalendarPresentation.WorkTimeLabels.ContainsValue(SelectedType))
         {
             WorkTime workTime = new()
             {
-                Type = Constants.WorkTimeLabels.First(x => x.Value == SelectedType).Key,
+                Type = CalendarPresentation.WorkTimeLabels.First(x => x.Value == SelectedType).Key,
                 Date = Date,
                 Actual = Actual,
                 Expected = Expected,
@@ -92,7 +91,7 @@ public partial class CheckInNewDialog
         {
             Absence absence = new()
             {
-                Type = Constants.AbsenceLabels.First(x => x.Value == SelectedType).Key,
+                Type = CalendarPresentation.AbsenceLabels.First(x => x.Value == SelectedType).Key,
                 Date = Date,
                 Duration = Actual,
                 Note = string.IsNullOrWhiteSpace(Note)

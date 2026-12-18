@@ -1,176 +1,146 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using System.Linq.Dynamic.Core;
-using WorklogManagement.API.Models;
-using WorklogManagement.Data.Context;
-using DB = WorklogManagement.Data.Models;
+using WorklogManagement.API.Worklogs;
+using WorklogManagement.Data;
+using WorklogManagement.Data.Tickets;
+using WorklogManagement.Shared;
 
 namespace WorklogManagement.API.Tickets;
 
-internal static class TicketEndpoints
+internal static partial class TicketEndpoints
 {
-    private const string IdEndpointPattern = "/{id}";
+    private static readonly Dictionary<string, string> _ticketAliases = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [nameof(Ticket.Status)] = nameof(Ticket.TicketStatusId),
+    };
 
     internal static IEndpointRouteBuilder RegisterTicketEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/tickets").WithTags("Tickets");
 
         group.MapGet("", GetTicketsAsync);
-        group.MapGet(IdEndpointPattern, GetTicketByIdAsync);
+        group.MapGet("/statuses", GetTicketStatusesAsync);
+        group.MapGet("/{id}", GetTicketAsync);
         group.MapPost("", SaveTicketAsync);
-        group.MapDelete(IdEndpointPattern, DeleteTicketAsync);
+        group.MapDelete("/{id}", DeleteTicketAsync);
 
-        var attachmentGroup = group.MapGroup("/ticketAttachments").WithTags("TicketAttachments");
+        RegisterAttachmentEndpoints(group.MapGroup("/ticketAttachments"));
 
-        attachmentGroup.MapGet("", GetAttachmentsAsync);
-        attachmentGroup.MapGet(IdEndpointPattern, GetAttachmentByIdAsync);
-        attachmentGroup.MapPost("", SaveAttachmentAsync);
-        attachmentGroup.MapDelete(IdEndpointPattern, DeleteAttachmentAsync);
-
-        var statusLogGroup = group.MapGroup("/ticketStatusLogs").WithTags("TicketStatusLogs");
-
-        statusLogGroup.MapGet("", GetStatusLogsAsync);
-        statusLogGroup.MapGet(IdEndpointPattern, GetStatusLogByIdAsync);
-        statusLogGroup.MapPost("", SaveStatusLogAsync);
+        RegisterStatusLogEndpoints(group.MapGroup("/ticketStatusLogs"));
 
         return app;
     }
 
-    #region ticket
-
-    private static IQueryable<DB.Ticket> GetTicketsQuery(WorklogManagementContext context)
+    private static Task<List<TicketStatusLookup>> GetTicketStatusesAsync(
+        WorklogManagementDbContext context,
+        CancellationToken cancellationToken)
     {
-        return context.Tickets
-            .Include(x => x.Ref)
-            .Include(x => x.TicketStatusLogs)
-            .Include(x => x.TicketAttachments)
-            .Include(x => x.Worklogs);
+        return context.TicketStatuses
+            .AsNoTracking()
+            .OrderBy(x => x.Id)
+            .ToListAsync(cancellationToken);
     }
 
-    private static async Task<Page<Ticket>> GetTicketsAsync(WorklogManagementContext context, string sortBy = "Id", int pageSize = 0, int pageIndex = 0, string? filter = null)
+    private static async Task<Page<Ticket>> GetTicketsAsync(
+        WorklogManagementDbContext context,
+        string sortBy = "Id",
+        int pageSize = 0,
+        int pageIndex = 0,
+        string? filter = null,
+        CancellationToken cancellationToken = default)
     {
-        var items = GetTicketsQuery(context);
+        var page = await PageQuery.ReadAsync(
+            context.Tickets.AsNoTracking(),
+            sortBy,
+            pageSize,
+            pageIndex,
+            filter,
+            _ticketAliases,
+            cancellationToken);
 
-        var page = Page.GetQuery(items, out var totalItems, out var totalPages, ref pageIndex, pageSize, sortBy, filter, Ticket.PropertyMappings);
+        await LoadAttachmentsAsync(page.Items.SelectMany(ticket => ticket.Attachments), cancellationToken);
 
-        return new()
-        {
-            SortBy = sortBy,
-            PageSize = pageSize,
-            PageIndex = pageIndex,
-            TotalPages = totalPages,
-            TotalItems = totalItems,
-            Items = await page
-                .Select(x => Ticket.Map(x))
-                .ToListAsync(),
-        };
+        return page;
     }
 
-    private static async Task<Ticket> GetTicketByIdAsync(WorklogManagementContext context, int id)
+    private static async Task<Ticket> GetTicketAsync(WorklogManagementDbContext context, int id, CancellationToken cancellationToken)
     {
-        var item = await GetTicketsQuery(context)
-            .SingleAsync(x => x.Id == id);
+        var ticket = await context.Tickets
+            .AsNoTracking()
+            .SingleAsync(x => x.Id == id, cancellationToken);
 
-        return Ticket.Map(item);
+        await LoadAttachmentsAsync(ticket.Attachments, cancellationToken);
+
+        return ticket;
     }
 
-    private static async Task<Ticket> SaveTicketAsync(WorklogManagementContext context, Ticket item)
+    private static Task<Ticket> SaveTicketAsync(WorklogManagementDbContext context, TicketUpsertRequest item, CancellationToken cancellationToken)
     {
-        await item.SaveAsync(context);
+        return SaveAttachmentChangesAsync(
+            context,
+            async files =>
+            {
+                var reference = item.Ref is null
+                ? null
+                : await context
+                    .Set<RefTicket>()
+                    .SingleAsync(x => x.Id == item.Ref.Id, cancellationToken);
 
-        return item;
+                var ticket = await context.Tickets
+                    .SingleOrDefaultAsync(x => x.Id == item.Id, cancellationToken);
+
+                if (ticket is null)
+                {
+                    ticket = new Ticket { Title = item.Title, Status = item.Status };
+                    context.Tickets.Add(ticket);
+                }
+
+                ticket.Ref = reference;
+                ticket.Title = item.Title;
+                ticket.Description = item.Description;
+                ticket.Status = item.Status;
+                ticket.StatusNote = item.StatusNote;
+
+                await context.SaveChangesAsync(cancellationToken);
+
+                await files.SynchronizeAsync(
+                    context.TicketAttachments,
+                    ticket.Attachments,
+                    item.Attachments,
+                    ticket.Id,
+                    cancellationToken);
+
+                return ticket;
+            },
+            cancellationToken);
     }
 
-    private static async Task DeleteTicketAsync(WorklogManagementContext context, int id)
+    private static async Task DeleteTicketAsync(WorklogManagementDbContext context, int id, CancellationToken cancellationToken)
     {
-        await Ticket.DeleteAsync(context, id);
+        await SaveAttachmentChangesAsync(
+            context,
+            async files =>
+            {
+                var ticket = await context.Tickets
+                    .SingleAsync(x => x.Id == id, cancellationToken);
+
+                foreach (var attachment in ticket.Attachments)
+                {
+                    files.Remove(attachment);
+                }
+
+                var worklogAttachments = await context.WorklogAttachments
+                    .Where(attachment => context.Worklogs.Any(worklog => worklog.Id == attachment.WorklogId && worklog.TicketId == id))
+                    .ToListAsync(cancellationToken);
+
+                foreach (var attachment in worklogAttachments)
+                {
+                    files.Remove(WorklogEndpoints.GetAttachmentPath(attachment));
+                }
+
+                context.Tickets.Remove(ticket);
+
+                return ticket;
+            },
+            cancellationToken);
     }
-
-    #endregion
-
-    #region attachment
-
-    private static async Task<Page<TicketAttachment>> GetAttachmentsAsync(WorklogManagementContext context, string sortBy = "Id", int pageSize = 0, int pageIndex = 0, string? filter = null)
-    {
-        var items = context.TicketAttachments;
-
-        var page = Page.GetQuery(items, out var totalItems, out var totalPages, ref pageIndex, pageSize, sortBy, filter, TicketAttachment.PropertyMappings);
-
-        return new()
-        {
-            SortBy = sortBy,
-            PageSize = pageSize,
-            PageIndex = pageIndex,
-            TotalPages = totalPages,
-            TotalItems = totalItems,
-            Items = await page
-                .Select(x => TicketAttachment.Map(x))
-                .ToListAsync(),
-        };
-    }
-
-    private static async Task<TicketAttachment> GetAttachmentByIdAsync(WorklogManagementContext context, int id)
-    {
-        var item = await context.TicketAttachments
-            .SingleAsync(x => x.Id == id);
-
-        return TicketAttachment.Map(item);
-    }
-
-    private static async Task<TicketAttachment> SaveAttachmentAsync(WorklogManagementContext context, TicketAttachment item)
-    {
-        await item.SaveAsync(context);
-
-        return item;
-    }
-
-    private static async Task DeleteAttachmentAsync(WorklogManagementContext context, int id)
-    {
-        await TicketAttachment.DeleteAsync(context, id);
-    }
-
-    #endregion
-
-    #region statuslog
-
-    private static IQueryable<DB.TicketStatusLog> GetStatusLogsQuery(WorklogManagementContext context)
-    {
-        return context.TicketStatusLogs
-            .Include(x => x.Ticket);
-    }
-
-    private static async Task<Page<TicketStatusLog>> GetStatusLogsAsync(WorklogManagementContext context, string sortBy = "Id", int pageSize = 0, int pageIndex = 0, string? filter = null)
-    {
-        var items = GetStatusLogsQuery(context);
-
-        var page = Page.GetQuery(items, out var totalItems, out var totalPages, ref pageIndex, pageSize, sortBy, filter, TicketStatusLog.PropertyMappings);
-
-        return new()
-        {
-            SortBy = sortBy,
-            PageSize = pageSize,
-            PageIndex = pageIndex,
-            TotalPages = totalPages,
-            TotalItems = totalItems,
-            Items = await page
-                .Select(x => TicketStatusLog.Map(x))
-                .ToListAsync(),
-        };
-    }
-
-    private static async Task<TicketStatusLog> GetStatusLogByIdAsync(WorklogManagementContext context, int id)
-    {
-        var item = await context.TicketStatusLogs
-            .SingleAsync(x => x.Id == id);
-
-        return TicketStatusLog.Map(item);
-    }
-
-    private static async Task<TicketStatusLog> SaveStatusLogAsync(WorklogManagementContext context, TicketStatusLog item)
-    {
-        await item.SaveAsync(context);
-
-        return item;
-    }
-
-    #endregion
 }

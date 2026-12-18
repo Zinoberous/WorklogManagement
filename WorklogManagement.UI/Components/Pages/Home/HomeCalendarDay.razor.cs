@@ -1,7 +1,10 @@
 ﻿using Microsoft.AspNetCore.Components;
-using WorklogManagement.Shared.Enums;
-using WorklogManagement.Shared.Models;
+using WorklogManagement.Shared;
 using WorklogManagement.UI.Extensions;
+using WorklogManagement.Data.Absences;
+using Absence = WorklogManagement.UI.Absences.Absence;
+using WorklogManagement.Data.WorkTimes;
+using WorkTime = WorklogManagement.UI.WorkTimes.WorkTime;
 
 namespace WorklogManagement.UI.Components.Pages.Home;
 

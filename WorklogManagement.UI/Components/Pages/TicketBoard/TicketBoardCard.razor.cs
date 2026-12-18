@@ -1,5 +1,5 @@
-using Microsoft.AspNetCore.Components;
-using WorklogManagement.Shared.Models;
+﻿using Microsoft.AspNetCore.Components;
+using WorklogManagement.Shared;
 
 namespace WorklogManagement.UI.Components.Pages.TicketBoard;
 

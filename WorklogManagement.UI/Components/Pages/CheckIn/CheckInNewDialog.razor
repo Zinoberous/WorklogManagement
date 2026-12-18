@@ -1,10 +1,12 @@
+@using WorklogManagement.UI.Calendar
+
 <Dialog IsOpen="@IsOpen" IsOpenChanged="@IsOpenChanged" Title="Neuer Eintrag">
     <FlexCol>
         <FlexRow>
             <FlexFill>
                 <RadzenDropDown @bind-Value="SelectedType" Data="@TypeOptions" ItemRender="@TypeRender" Style="@TypeStyle" />
             </FlexFill>
-            @if (Constants.WorkTimeLabels.Values.Contains(SelectedType))
+            @if (CalendarPresentation.WorkTimeLabels.Values.Contains(SelectedType))
             {
                 <CheckInDurationPicker @bind-Actual="Actual" @bind-Expected="Expected" />
             }

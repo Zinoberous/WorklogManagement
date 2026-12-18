@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using System.ComponentModel;
-using WorklogManagement.UI.Common;
+using WorklogManagement.UI.State;
 
 namespace WorklogManagement.UI.Services;
 

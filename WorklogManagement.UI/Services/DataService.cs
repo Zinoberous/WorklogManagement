@@ -1,5 +1,4 @@
-﻿using WorklogManagement.Shared.Enums;
-using WorklogManagement.Shared.Models;
+﻿using WorklogManagement.Shared;
 
 namespace WorklogManagement.UI.Services;
 

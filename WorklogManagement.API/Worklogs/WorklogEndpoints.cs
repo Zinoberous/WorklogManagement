@@ -1,123 +1,121 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using WorklogManagement.API.Models;
-using WorklogManagement.Data.Context;
-using DB = WorklogManagement.Data.Models;
+using WorklogManagement.Data;
+using WorklogManagement.Data.Tickets;
+using WorklogManagement.Data.Worklogs;
+using WorklogManagement.Shared;
 
 namespace WorklogManagement.API.Worklogs;
 
-internal static class WorklogEndpoints
+internal static partial class WorklogEndpoints
 {
-    private const string IdEndpointPattern = "/{id}";
+    private static readonly Dictionary<string, string> _aliases = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [nameof(Worklog.TimeSpent)] = nameof(Worklog.TimeSpentSeconds),
+    };
 
     internal static IEndpointRouteBuilder RegisterWorklogEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/worklogs").WithTags("Worklogs");
 
         group.MapGet("", GetWorklogsAsync);
-        group.MapGet(IdEndpointPattern, GetWorklogByIdAsync);
+        group.MapGet("/{id}", GetWorklogAsync);
         group.MapPost("", SaveWorklogAsync);
-        group.MapDelete(IdEndpointPattern, DeleteWorklogAsync);
+        group.MapDelete("/{id}", DeleteWorklogAsync);
 
-        var attachmentGroup = group.MapGroup("/worklogAttachments").WithTags("WorklogAttachments");
-
-        attachmentGroup.MapGet("", GetAttachmentsAsync);
-        attachmentGroup.MapGet(IdEndpointPattern, GetAttachmentByIdAsync);
-        attachmentGroup.MapPost("", SaveAttachmentAsync);
-        attachmentGroup.MapDelete(IdEndpointPattern, DeleteAttachmentAsync);
+        RegisterAttachmentEndpoints(group.MapGroup("/worklogAttachments"));
 
         return app;
     }
 
-    #region worklog
-
-    private static IQueryable<DB.Worklog> GetWorklogsQuery(WorklogManagementContext context)
+    private static async Task<Page<Worklog>> GetWorklogsAsync(
+        WorklogManagementDbContext context,
+        string sortBy = "Id",
+        int pageSize = 0,
+        int pageIndex = 0,
+        string? filter = null,
+        CancellationToken cancellationToken = default)
     {
-        return context.Worklogs
-            .Include(x => x.Ticket)
-            .Include(x => x.WorklogAttachments);
+        var page = await PageQuery.ReadAsync(
+            context.Worklogs.AsNoTracking(),
+            sortBy,
+            pageSize,
+            pageIndex,
+            filter,
+            _aliases,
+            cancellationToken);
+
+        await LoadAttachmentsAsync(page.Items.SelectMany(worklog => worklog.Attachments), cancellationToken);
+
+        return page;
     }
 
-    private static async Task<Page<Worklog>> GetWorklogsAsync(WorklogManagementContext context, string sortBy = "Id", int pageSize = 0, int pageIndex = 0, string? filter = null)
+    private static async Task<Worklog> GetWorklogAsync(WorklogManagementDbContext context, int id, CancellationToken cancellationToken)
     {
-        var items = GetWorklogsQuery(context);
+        var worklog = await context.Worklogs
+            .AsNoTracking()
+            .SingleAsync(x => x.Id == id, cancellationToken);
 
-        var page = Page.GetQuery(items, out var totalItems, out var totalPages, ref pageIndex, pageSize, sortBy, filter, Worklog.PropertyMappings);
+        await LoadAttachmentsAsync(worklog.Attachments, cancellationToken);
 
-        return new()
-        {
-            SortBy = sortBy,
-            PageSize = pageSize,
-            PageIndex = pageIndex,
-            TotalPages = totalPages,
-            TotalItems = totalItems,
-            Items = await page
-                .Select(x => Worklog.Map(x))
-                .ToListAsync(),
-        };
+        return worklog;
     }
 
-    private static async Task<Worklog> GetWorklogByIdAsync(WorklogManagementContext context, int id)
+    private static Task<Worklog> SaveWorklogAsync(WorklogManagementDbContext context, Worklog item, CancellationToken cancellationToken)
     {
-        var item = await GetWorklogsQuery(context)
-            .SingleAsync(x => x.Id == id);
+        return SaveAttachmentChangesAsync(
+            context,
+            async files =>
+            {
+                var ticket = await context
+                    .Set<RefTicket>()
+                    .SingleAsync(x => x.Id == item.TicketId, cancellationToken);
 
-        return Worklog.Map(item);
+                var worklog = await context.Worklogs
+                    .SingleOrDefaultAsync(x => x.Id == item.Id, cancellationToken);
+
+                if (worklog is null)
+                {
+                    worklog = new Worklog { Ticket = ticket, Date = item.Date, TimeSpent = item.TimeSpent };
+                    context.Worklogs.Add(worklog);
+                }
+
+                worklog.Ticket = ticket;
+                worklog.Date = item.Date;
+                worklog.TimeSpent = item.TimeSpent;
+                worklog.Description = item.Description;
+
+                await context.SaveChangesAsync(cancellationToken);
+
+                await files.SynchronizeAsync(
+                    context.WorklogAttachments,
+                    worklog.Attachments,
+                    item.Attachments,
+                    worklog.Id,
+                    cancellationToken);
+
+                return worklog;
+            },
+            cancellationToken);
     }
 
-    private static async Task<Worklog> SaveWorklogAsync(WorklogManagementContext context, Worklog item)
+    private static async Task DeleteWorklogAsync(WorklogManagementDbContext context, int id, CancellationToken cancellationToken)
     {
-        await item.SaveAsync(context);
+        await SaveAttachmentChangesAsync(
+            context,
+            async files =>
+            {
+                var worklog = await context.Worklogs
+                    .SingleAsync(x => x.Id == id, cancellationToken);
 
-        return item;
+                foreach (var attachment in worklog.Attachments)
+                {
+                    files.Remove(attachment);
+                }
+
+                context.Worklogs.Remove(worklog);
+
+                return worklog;
+            },
+            cancellationToken);
     }
-
-    private static async Task DeleteWorklogAsync(WorklogManagementContext context, int id)
-    {
-        await Worklog.DeleteAsync(context, id);
-    }
-
-    #endregion
-
-    #region attachment
-
-    private static async Task<Page<WorklogAttachment>> GetAttachmentsAsync(WorklogManagementContext context, string sortBy = "Id", int pageSize = 0, int pageIndex = 0, string? filter = null)
-    {
-        var items = context.WorklogAttachments;
-
-        var page = Page.GetQuery(items, out var totalItems, out var totalPages, ref pageIndex, pageSize, sortBy, filter, WorklogAttachment.PropertyMappings);
-
-        return new()
-        {
-            SortBy = sortBy,
-            PageSize = pageSize,
-            PageIndex = pageIndex,
-            TotalPages = totalPages,
-            TotalItems = totalItems,
-            Items = await page
-                .Select(x => WorklogAttachment.Map(x))
-                .ToListAsync(),
-        };
-    }
-
-    private static async Task<WorklogAttachment> GetAttachmentByIdAsync(WorklogManagementContext context, int id)
-    {
-        var item = await context.WorklogAttachments
-            .SingleAsync(x => x.Id == id);
-
-        return WorklogAttachment.Map(item);
-    }
-
-    private static async Task<WorklogAttachment> SaveAttachmentAsync(WorklogManagementContext context, WorklogAttachment item)
-    {
-        await item.SaveAsync(context);
-
-        return item;
-    }
-
-    private static async Task DeleteAttachmentAsync(WorklogManagementContext context, int id)
-    {
-        await WorklogAttachment.DeleteAsync(context, id);
-    }
-
-    #endregion
 }

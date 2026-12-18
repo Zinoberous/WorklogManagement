@@ -1,9 +1,10 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Radzen;
 using Radzen.Blazor;
-using WorklogManagement.Shared.Enums;
-using WorklogManagement.Shared.Models;
+using WorklogManagement.Shared;
 using WorklogManagement.UI.Services;
+using WorklogManagement.Data.Tickets;
+using Ticket = WorklogManagement.UI.Tickets.Ticket;
 
 namespace WorklogManagement.UI.Components.Pages.TicketBoard;
 

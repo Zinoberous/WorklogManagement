@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
-using WorklogManagement.UI.Common;
+using WorklogManagement.UI.Calendar;
 
 namespace WorklogManagement.UI.Components.Pages.CheckIn;
 
@@ -8,7 +8,7 @@ public partial class CheckInEntry
     [Parameter]
     public string? Type { get; set; }
 
-    private string @TypeStyle => $"color: black; background-color: {Constants.CalendarEntryColor[Type ?? string.Empty]}";
+    private string @TypeStyle => $"color: black; background-color: {CalendarPresentation.CalendarEntryColor[Type ?? string.Empty]}";
 
     [Parameter]
     public TimeSpan Actual { get; set; }

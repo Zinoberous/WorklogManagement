@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
-using WorklogManagement.Shared.Enums;
+using WorklogManagement.Data.Tickets;
 
 namespace WorklogManagement.UI.Components.Shared;
 
