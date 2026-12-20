@@ -6,6 +6,7 @@ namespace WorklogManagement.Data.Worklogs;
 
 public class Worklog : Entity
 {
+    [JsonIgnore]
     public int TicketId { get; private set; }
     public required RefTicket Ticket
     {

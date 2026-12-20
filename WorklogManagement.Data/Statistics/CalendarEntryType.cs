@@ -1,4 +1,4 @@
-﻿namespace WorklogManagement.Shared;
+﻿namespace WorklogManagement.Data.Statistics;
 
 public enum CalendarEntryType
 {

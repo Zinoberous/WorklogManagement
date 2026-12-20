@@ -1,4 +1,4 @@
-namespace WorklogManagement.API.Statistics;
+﻿namespace WorklogManagement.Data.Statistics;
 
 internal record CalendarEntry
 {

@@ -1,17 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore;
-using WorklogManagement.Data;
+﻿using WorklogManagement.Data;
 using WorklogManagement.Data.Tickets;
-using WorklogManagement.Shared;
 
 namespace WorklogManagement.API.Tickets;
 
 internal static partial class TicketEndpoints
 {
-    private static readonly Dictionary<string, string> _statusLogAliases = new(StringComparer.OrdinalIgnoreCase)
-    {
-        [nameof(TicketStatusLog.Status)] = nameof(TicketStatusLog.TicketStatusId),
-    };
-
     private static void RegisterStatusLogEndpoints(RouteGroupBuilder group)
     {
         group.MapGet("", GetStatusLogsAsync);
@@ -20,38 +13,23 @@ internal static partial class TicketEndpoints
     }
 
     private static Task<Page<TicketStatusLog>> GetStatusLogsAsync(
-        WorklogManagementDbContext context,
+        IWorklogManagementService service,
         string sortBy = "Id",
         int pageSize = 0,
         int pageIndex = 0,
         string? filter = null,
         CancellationToken cancellationToken = default)
-    {
-        return PageQuery.ReadAsync(
-            context.TicketStatusLogs.AsNoTracking(),
-            sortBy,
-            pageSize,
-            pageIndex,
-            filter,
-            _statusLogAliases,
-            cancellationToken);
-    }
+        => service.GetTicketStatusLogsAsync(sortBy, pageSize, pageIndex, filter, cancellationToken);
 
-    private static Task<TicketStatusLog> GetStatusLogAsync(WorklogManagementDbContext context, int id, CancellationToken cancellationToken)
-        => context.TicketStatusLogs.AsNoTracking().SingleAsync(log => log.Id == id, cancellationToken);
+    private static Task<TicketStatusLog> GetStatusLogAsync(
+        IWorklogManagementService service,
+        int id,
+        CancellationToken cancellationToken)
+        => service.GetTicketStatusLogByIdAsync(id, cancellationToken);
 
-    private static async Task<TicketStatusLog> SaveStatusLogAsync(
-        WorklogManagementDbContext context,
+    private static Task<TicketStatusLog> SaveStatusLogAsync(
+        IWorklogManagementService service,
         TicketStatusLog item,
         CancellationToken cancellationToken)
-    {
-        var log = await context.TicketStatusLogs
-            .SingleAsync(x => x.Id == item.Id, cancellationToken);
-
-        log.Note = item.Note;
-
-        await context.SaveChangesAsync(cancellationToken);
-
-        return await GetStatusLogAsync(context, log.Id, cancellationToken);
-    }
+        => service.SaveTicketStatusLogAsync(item, cancellationToken);
 }

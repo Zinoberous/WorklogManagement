@@ -1,4 +1,5 @@
-﻿using WorklogManagement.Shared;
+﻿using WorklogManagement.Data;
+using WorklogManagement.Data.Statistics;
 
 namespace WorklogManagement.UI.Services;
 
@@ -183,7 +184,18 @@ public class DataService(ILoggerService<DataService> logger, IHttpClientFactory 
 
     public async Task<Ticket> SaveTicketAsync(Ticket ticket, CancellationToken cancellationToken = default)
     {
-        return await ExecuteWithDataStateAsync<Ticket>(HttpMethod.Post, "tickets", content: ticket, cancellationToken: cancellationToken);
+        var request = new
+        {
+            ticket.Id,
+            RefId = ticket.Ref?.Id,
+            ticket.Title,
+            ticket.Description,
+            ticket.Status,
+            ticket.StatusNote,
+            ticket.Attachments,
+        };
+
+        return await ExecuteWithDataStateAsync<Ticket>(HttpMethod.Post, "tickets", content: request, cancellationToken: cancellationToken);
     }
 
     public async Task DeleteTicketAsync(int id, CancellationToken cancellationToken = default)
@@ -235,7 +247,17 @@ public class DataService(ILoggerService<DataService> logger, IHttpClientFactory 
 
     public async Task<Worklog> SaveWorklogAsync(Worklog worklog, CancellationToken cancellationToken = default)
     {
-        return await ExecuteWithDataStateAsync<Worklog>(HttpMethod.Post, "worklogs", content: worklog, cancellationToken: cancellationToken);
+        var request = new
+        {
+            worklog.Id,
+            TicketId = worklog.Ticket.Id,
+            worklog.Date,
+            worklog.TimeSpent,
+            worklog.Description,
+            worklog.Attachments,
+        };
+
+        return await ExecuteWithDataStateAsync<Worklog>(HttpMethod.Post, "worklogs", content: request, cancellationToken: cancellationToken);
     }
 
     public async Task DeleteWorklogAsync(int id, CancellationToken cancellationToken = default)

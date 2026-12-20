@@ -1,8 +1,8 @@
 ﻿using Blazored.LocalStorage;
-using WorklogManagement.Shared;
+using WorklogManagement.Data;
+using WorklogManagement.Data.Tickets;
 using WorklogManagement.UI.Components.Pages.Base;
 using WorklogManagement.UI.Services;
-using WorklogManagement.Data.Tickets;
 using Ticket = WorklogManagement.UI.Tickets.Ticket;
 
 namespace WorklogManagement.UI.Components.Pages.TicketList;

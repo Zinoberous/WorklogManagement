@@ -1,4 +1,4 @@
-﻿using WorklogManagement.Shared;
+﻿using WorklogManagement.Data.Statistics;
 using WorklogManagement.UI.Components.Pages.Base;
 using WorklogManagement.UI.Services;
 

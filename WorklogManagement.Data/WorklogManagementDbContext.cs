@@ -20,13 +20,6 @@ public class WorklogManagementDbContext(DbContextOptions<WorklogManagementDbCont
     public DbSet<Worklog> Worklogs => Set<Worklog>();
     public DbSet<WorklogAttachment> WorklogAttachments => Set<WorklogAttachment>();
 
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-    {
-        optionsBuilder.AddInterceptors(
-            new TicketStatusLogSaveChangesInterceptor(),
-            new TicketDetailsSaveChangesInterceptor());
-    }
-
     protected override void ConfigureAdditionalModelAspects(ModelBuilder modelBuilder)
     {
         modelBuilder.HasCollation(Constants.SearchCollation, locale: "und-u-ks-level2", provider: "icu", deterministic: false);

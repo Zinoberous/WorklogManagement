@@ -1,6 +1,6 @@
 ﻿using WorklogManagement.Data.Absences;
+using WorklogManagement.Data.Statistics;
 using WorklogManagement.Data.WorkTimes;
-using WorklogManagement.Shared;
 
 namespace WorklogManagement.UI.Calendar;
 

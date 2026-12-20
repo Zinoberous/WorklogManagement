@@ -8,7 +8,8 @@ public abstract class AttachmentEntity : EntityBase
 
     public required string Name { get; set; }
 
-    public string? Data { get; set; }
-
     public string? Comment { get; set; }
+
+    // wird via DataService aus Dateisystem geladen und beim Speichern wieder zurückgeschrieben
+    public string Data { get; set; } = null!;
 }

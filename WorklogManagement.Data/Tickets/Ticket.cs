@@ -5,6 +5,7 @@ namespace WorklogManagement.Data.Tickets;
 
 public class Ticket : Entity
 {
+    [JsonIgnore]
     public int? RefId { get; private set; }
     public RefTicket? Ref
     {

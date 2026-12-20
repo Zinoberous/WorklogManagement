@@ -27,12 +27,6 @@ var config = builder.Configuration;
 
 config.AddJsonFile("local.settings.json", true);
 
-var attachmentsBaseDir = config.GetValue<string>("AttachmentsDir");
-if (!string.IsNullOrWhiteSpace(attachmentsBaseDir))
-{
-    Configuration.SetAttachmentsBaseDir(attachmentsBaseDir);
-}
-
 var services = builder.Services;
 
 //// https://github.com/serilog/serilog-sinks-file/issues/56 => RollingInterval.Day mit utc statt local time
@@ -98,17 +92,10 @@ services.AddHttpClient();
 var connectionString = config.GetConnectionString("WorklogManagement");
 ArgumentException.ThrowIfNullOrEmpty(connectionString);
 
-services
-    .AddDbContext<WorklogManagementDbContext>(options => options.UseNpgsql(connectionString))
-    .AddHealthChecks()
-    .AddDbContextCheck<WorklogManagementDbContext>(
-        name: "dbcontext",
-        tags: ["db", "sql", "ef"],
-        customTestQuery: async (ctx, ct) =>
-        {
-            await ctx.Database.ExecuteSqlRawAsync("SELECT 1", ct);
-            return true; // wird bei Exception nicht erreicht
-        });
+var attachmentsBaseDir = config.GetValue<string>("AttachmentsDir");
+services.AddWorklogManagementService(
+    string.IsNullOrWhiteSpace(attachmentsBaseDir) ? Path.Combine(".", "Attachments") : attachmentsBaseDir,
+    options => options.UseNpgsql(connectionString));
 
 var app = builder.Build();
 

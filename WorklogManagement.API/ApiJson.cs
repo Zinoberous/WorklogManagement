@@ -5,7 +5,6 @@ using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using WorklogManagement.Data.Core;
 using WorklogManagement.Data.Tickets;
-using WorklogManagement.Data.Worklogs;
 
 namespace WorklogManagement.API;
 
@@ -23,13 +22,8 @@ internal static class ApiJson
     {
         if (typeInfo.Type == typeof(Ticket))
         {
-            RemoveProperty(typeInfo, nameof(Ticket.RefId));
             var startedAt = FindProperty(typeInfo, nameof(Ticket.StatusStartedAt));
             startedAt?.Get = instance => ((Ticket)instance).StatusStartedAt ?? ((Ticket)instance).CreatedAt;
-        }
-        else if (typeInfo.Type == typeof(Worklog))
-        {
-            RemoveProperty(typeInfo, nameof(Worklog.TicketId));
         }
         else if (typeInfo.Type == typeof(TicketAttachment) &&
             FindProperty(typeInfo, nameof(TicketAttachment.TicketId)) is { } ticketId)
@@ -41,14 +35,6 @@ internal static class ApiJson
             FindProperty(typeInfo, nameof(AttachmentEntity.Data)) is { } data)
         {
             data.IsRequired = true;
-        }
-    }
-
-    private static void RemoveProperty(JsonTypeInfo typeInfo, string name)
-    {
-        if (FindProperty(typeInfo, name) is { } property)
-        {
-            typeInfo.Properties.Remove(property);
         }
     }
 

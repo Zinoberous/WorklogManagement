@@ -1,11 +1,10 @@
 ﻿using System.Linq.Dynamic.Core;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
-using WorklogManagement.Shared;
 
-namespace WorklogManagement.API;
+namespace WorklogManagement.Data;
 
-internal static partial class PageQuery
+public partial record Page<TData>
 {
     private static readonly ParsingConfig _config = new()
     {
@@ -14,8 +13,30 @@ internal static partial class PageQuery
         UseParameterizedNamesInDynamicQuery = true,
     };
 
-    internal static async Task<Page<T>> ReadAsync<T>(
-        IQueryable<T> items,
+    public required string SortBy { get; init; }
+
+    public required int PageSize { get; init; }
+
+    public required int PageIndex { get; init; }
+
+    public required int TotalPages { get; init; }
+
+    public required int TotalItems { get; init; }
+
+    public required IEnumerable<TData> Items { get; init; }
+
+    public static Page<TData> Empty => new()
+    {
+        SortBy = string.Empty,
+        PageSize = 0,
+        PageIndex = 0,
+        TotalPages = 0,
+        TotalItems = 0,
+        Items = []
+    };
+
+    internal static async Task<Page<TData>> ReadAsync(
+        IQueryable<TData> items,
         string sortBy,
         int pageSize,
         int pageIndex,
