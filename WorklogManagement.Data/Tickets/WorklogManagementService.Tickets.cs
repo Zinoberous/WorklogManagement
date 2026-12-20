@@ -7,10 +7,19 @@ namespace WorklogManagement.Data;
 
 internal sealed partial class WorklogManagementService
 {
-    private static readonly Dictionary<string, string> _ticketAliases = new(StringComparer.OrdinalIgnoreCase)
-    {
-        [nameof(Ticket.Status)] = nameof(Ticket.TicketStatusId),
-    };
+    private static readonly Dictionary<string, string> _ticketAliases = typeof(Ticket)
+        .GetProperties()
+        .ToDictionary(
+            property => property.Name,
+            property => property.Name switch
+            {
+                nameof(Ticket.Status) => $"{nameof(Ticket)}.{nameof(Ticket.TicketStatusId)}",
+                nameof(Ticket.StatusNote) => nameof(TicketStatusLog.Note),
+                nameof(Ticket.StatusStartedAt) => nameof(TicketStatusLog.StartedAt),
+                nameof(Ticket.TimeSpent) => nameof(Ticket.TimeSpent),
+                _ => $"{nameof(Ticket)}.{property.Name}"
+            },
+            StringComparer.OrdinalIgnoreCase);
 
     public async Task<List<TicketStatusLookup>> GetTicketStatusesAsync(CancellationToken cancellationToken = default)
     {
@@ -49,8 +58,31 @@ internal sealed partial class WorklogManagementService
     {
         await using var context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
 
+        var query = context.Tickets
+            .AsNoTracking()
+            .Select(ticket => new
+            {
+                Ticket = ticket,
+                LatestStatusLog = context.TicketStatusLogs
+                    .Where(log => log.TicketId == ticket.Id)
+                    .OrderByDescending(log => log.StartedAt)
+                    .ThenByDescending(log => log.Id)
+                    .Select(log => new { log.Note, log.StartedAt })
+                    .FirstOrDefault(),
+                TimeSpent = context.Worklogs
+                    .Where(worklog => worklog.TicketId == ticket.Id)
+                    .Sum(worklog => (long)worklog.TimeSpentSeconds),
+            })
+            .Select(row => new
+            {
+                row.Ticket,
+                row.LatestStatusLog!.Note,
+                row.LatestStatusLog!.StartedAt,
+                row.TimeSpent,
+            });
+
         var page = await PageQuery.ReadAsync(
-            context.Tickets.AsNoTracking(),
+            query,
             sortBy,
             pageSize,
             pageIndex,
@@ -58,14 +90,30 @@ internal sealed partial class WorklogManagementService
             _ticketAliases,
             cancellationToken);
 
-        await LoadTicketDetailsAsync(context, page.Items, cancellationToken);
+        List<Ticket> tickets = [];
+        foreach (var row in page.Items)
+        {
+            row.Ticket.StatusNote = row.Note;
+            row.Ticket.StatusStartedAt = row.StartedAt;
+            row.Ticket.TimeSpent = TimeSpan.FromSeconds(row.TimeSpent);
 
-        foreach (var attachment in page.Items.SelectMany(x => x.Attachments))
+            tickets.Add(row.Ticket);
+        }
+
+        foreach (var attachment in tickets.SelectMany(x => x.Attachments))
         {
             await LoadAttachmentAsync(attachment, cancellationToken);
         }
 
-        return page;
+        return new()
+        {
+            SortBy = page.SortBy,
+            PageSize = page.PageSize,
+            PageIndex = page.PageIndex,
+            TotalPages = page.TotalPages,
+            TotalItems = page.TotalItems,
+            Items = tickets,
+        };
     }
 
     public async Task<Ticket> SaveTicketAsync(TicketUpsertRequest item, CancellationToken cancellationToken = default)
