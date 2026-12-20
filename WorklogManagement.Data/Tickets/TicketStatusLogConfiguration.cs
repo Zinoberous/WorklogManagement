@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using WorklogManagement.Data.Core;
+using WorklogManagement.Domain.Tickets;
 
 namespace WorklogManagement.Data.Tickets;
 
@@ -21,12 +22,12 @@ internal sealed class TicketStatusLogConfiguration : IEntityTypeConfiguration<Ti
         builder.Property(x => x.TicketStatusId)
             .IsRequired();
 
-        builder.Ignore(x => x.Status);
-
         builder.HasOne<TicketStatusLookup>()
             .WithMany()
             .HasForeignKey(x => x.TicketStatusId)
             .OnDelete(DeleteBehavior.ClientSetNull);
+
+        builder.Ignore(x => x.Status);
 
         builder.Property(x => x.StartedAt)
             .IsRequired()

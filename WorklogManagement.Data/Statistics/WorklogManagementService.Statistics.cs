@@ -1,8 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using WorklogManagement.Data.Absences;
-using WorklogManagement.Data.Tickets;
-using WorklogManagement.Data.WorkTimes;
 using WorklogManagement.Data.Statistics;
+using WorklogManagement.Domain.Absences;
+using WorklogManagement.Domain.Statistics;
+using WorklogManagement.Domain.Tickets;
+using WorklogManagement.Domain.WorkTimes;
 
 namespace WorklogManagement.Data;
 

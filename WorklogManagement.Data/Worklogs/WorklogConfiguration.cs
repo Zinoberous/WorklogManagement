@@ -1,7 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using WorklogManagement.Data.Core;
-using WorklogManagement.Data.Tickets;
+using WorklogManagement.Domain.Tickets;
+using WorklogManagement.Domain.Worklogs;
 
 namespace WorklogManagement.Data.Worklogs;
 

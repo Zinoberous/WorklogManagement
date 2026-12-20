@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using WorklogManagement.Data.Core;
+using WorklogManagement.Domain.Tickets;
 
 namespace WorklogManagement.Data.Tickets;
 
@@ -37,12 +38,12 @@ internal sealed class TicketConfiguration : IEntityTypeConfiguration<Ticket>
         builder.Property(x => x.TicketStatusId)
             .IsRequired();
 
-        builder.Ignore(x => x.Status);
-
         builder.HasOne<TicketStatusLookup>()
             .WithMany()
             .HasForeignKey(x => x.TicketStatusId)
             .OnDelete(DeleteBehavior.ClientSetNull);
+
+        builder.Ignore(x => x.Status);
 
         builder.Ignore(x => x.StatusNote);
 
@@ -61,14 +62,5 @@ internal sealed class TicketConfiguration : IEntityTypeConfiguration<Ticket>
             .AutoInclude();
 
         builder.Ignore(x => x.TimeSpent);
-
-        builder.HasOne(x => x.Details)
-            .WithOne()
-            .HasForeignKey<TicketDetails>(x => x.TicketId)
-            .OnDelete(DeleteBehavior.ClientNoAction);
-
-        builder.Navigation(x => x.Details)
-            .UsePropertyAccessMode(PropertyAccessMode.Property)
-            .AutoInclude();
     }
 }

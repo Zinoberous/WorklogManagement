@@ -1,4 +1,5 @@
 ﻿using WorklogManagement.Data;
+using WorklogManagement.Migrations.Core;
 
 namespace WorklogManagement.Migrations;
 

@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using WorklogManagement.Data.WorkTimes;
+using WorklogManagement.Domain;
+using WorklogManagement.Domain.WorkTimes;
 
 namespace WorklogManagement.Data;
 
@@ -41,7 +42,7 @@ internal sealed partial class WorklogManagementService
     {
         await using var context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
 
-        return await Page<WorkTime>.ReadAsync(
+        return await PageQuery.ReadAsync(
             context.WorkTimes.AsNoTracking(),
             sortBy,
             pageSize,

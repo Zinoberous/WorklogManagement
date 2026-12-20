@@ -3,8 +3,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
-using WorklogManagement.Data.Core;
-using WorklogManagement.Data.Tickets;
+using WorklogManagement.Domain.Core;
+using WorklogManagement.Domain.Tickets;
 
 namespace WorklogManagement.API;
 
@@ -20,12 +20,7 @@ internal static class ApiJson
 
     private static void ConfigureContract(JsonTypeInfo typeInfo)
     {
-        if (typeInfo.Type == typeof(Ticket))
-        {
-            var startedAt = FindProperty(typeInfo, nameof(Ticket.StatusStartedAt));
-            startedAt?.Get = instance => ((Ticket)instance).StatusStartedAt ?? ((Ticket)instance).CreatedAt;
-        }
-        else if (typeInfo.Type == typeof(TicketAttachment) &&
+        if (typeInfo.Type == typeof(TicketAttachment) &&
             FindProperty(typeInfo, nameof(TicketAttachment.TicketId)) is { } ticketId)
         {
             ticketId.IsRequired = false;

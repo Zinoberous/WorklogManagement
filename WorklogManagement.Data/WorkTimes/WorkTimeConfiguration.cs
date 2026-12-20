@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using WorklogManagement.Data.Core;
+using WorklogManagement.Domain.WorkTimes;
 
 namespace WorklogManagement.Data.WorkTimes;
 
@@ -13,12 +14,12 @@ internal sealed class WorkTimeConfiguration : IEntityTypeConfiguration<WorkTime>
         builder.Property(x => x.WorkTimeTypeId)
             .IsRequired();
 
-        builder.Ignore(x => x.Type);
-
         builder.HasOne<WorkTimeTypeLookup>()
             .WithMany()
             .HasForeignKey(x => x.WorkTimeTypeId)
             .OnDelete(DeleteBehavior.ClientSetNull);
+
+        builder.Ignore(x => x.Type);
 
         builder.Property(x => x.Date)
             .IsRequired();

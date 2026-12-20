@@ -12,8 +12,8 @@ using WorklogManagement.API.Statistics;
 using WorklogManagement.API.Tickets;
 using WorklogManagement.API.Worklogs;
 using WorklogManagement.API.WorkTimes;
+using WorklogManagement.Common;
 using WorklogManagement.Data;
-using WorklogManagement.Shared;
 
 #if DEBUG
 Console.Title = $"WorklogManagement.API {Assembly.Version}";
@@ -86,8 +86,6 @@ services.AddSwaggerGen(options =>
     options.SwaggerDoc("v1", new() { Title = $"WorklogManagement {Assembly.Version}", Version = "v1" });
     options.CustomSchemaIds(type => type.FullName);
 });
-
-services.AddHttpClient();
 
 var connectionString = config.GetConnectionString("WorklogManagement");
 ArgumentException.ThrowIfNullOrEmpty(connectionString);

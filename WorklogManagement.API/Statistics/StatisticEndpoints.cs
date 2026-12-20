@@ -1,6 +1,6 @@
 ﻿using WorklogManagement.Data;
-using WorklogManagement.Data.Tickets;
-using WorklogManagement.Data.Statistics;
+using WorklogManagement.Domain.Statistics;
+using WorklogManagement.Domain.Tickets;
 
 namespace WorklogManagement.API.Statistics;
 

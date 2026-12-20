@@ -1,6 +1,6 @@
-﻿using WorklogManagement.Data.Core;
-using WorklogManagement.Data.Tickets;
-using WorklogManagement.Data.Worklogs;
+﻿using WorklogManagement.Domain.Core;
+using WorklogManagement.Domain.Tickets;
+using WorklogManagement.Domain.Worklogs;
 
 namespace WorklogManagement.Data;
 

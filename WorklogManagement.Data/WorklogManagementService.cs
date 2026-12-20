@@ -1,19 +1,28 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using WorklogManagement.Data.Absences;
-using WorklogManagement.Data.Statistics;
-using WorklogManagement.Data.Tickets;
-using WorklogManagement.Data.Worklogs;
-using WorklogManagement.Data.WorkTimes;
+using WorklogManagement.Domain;
+using WorklogManagement.Domain.Absences;
+using WorklogManagement.Domain.Holidays;
+using WorklogManagement.Domain.Statistics;
+using WorklogManagement.Domain.Tickets;
+using WorklogManagement.Domain.Worklogs;
+using WorklogManagement.Domain.WorkTimes;
 
 namespace WorklogManagement.Data;
 
 internal sealed partial class WorklogManagementService(
     IDbContextFactory<WorklogManagementDbContext> dbContextFactory,
+    IHttpClientFactory httpClientFactory,
     string attachmentsBaseDir)
     : IWorklogManagementService;
 
 public interface IWorklogManagementService
 {
+    Task<IEnumerable<Holiday>> GetHolidaysAsync(
+        DateOnly from,
+        DateOnly to,
+        string federalState,
+        CancellationToken cancellationToken = default);
+
     Task<List<AbsenceTypeLookup>> GetAbsenceTypesAsync(CancellationToken cancellationToken = default);
 
     Task<Absence> GetAbsenceByIdAsync(int id, CancellationToken cancellationToken = default);

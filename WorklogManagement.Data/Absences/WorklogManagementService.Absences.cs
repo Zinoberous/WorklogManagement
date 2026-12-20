@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using WorklogManagement.Data.Absences;
+using WorklogManagement.Domain;
+using WorklogManagement.Domain.Absences;
 
 namespace WorklogManagement.Data;
 
@@ -40,7 +41,7 @@ internal sealed partial class WorklogManagementService
     {
         await using var context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
 
-        return await Page<Absence>.ReadAsync(
+        return await PageQuery.ReadAsync(
             context.Absences.AsNoTracking(),
             sortBy,
             pageSize,

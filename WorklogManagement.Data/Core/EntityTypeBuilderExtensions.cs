@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
+using WorklogManagement.Domain.Core;
 
 namespace WorklogManagement.Data.Core;
 

@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using WorklogManagement.Data.Attachments;
-using WorklogManagement.Data.Tickets;
+using WorklogManagement.Domain;
+using WorklogManagement.Domain.Tickets;
 
 namespace WorklogManagement.Data;
 
@@ -29,6 +30,8 @@ internal sealed partial class WorklogManagementService
             .AsNoTracking()
             .SingleAsync(x => x.Id == id, cancellationToken);
 
+        await LoadTicketDetailsAsync(context, [ticket], cancellationToken);
+
         foreach (var attachment in ticket.Attachments)
         {
             await LoadAttachmentAsync(attachment, cancellationToken);
@@ -46,7 +49,7 @@ internal sealed partial class WorklogManagementService
     {
         await using var context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
 
-        var page = await Page<Ticket>.ReadAsync(
+        var page = await PageQuery.ReadAsync(
             context.Tickets.AsNoTracking(),
             sortBy,
             pageSize,
@@ -54,6 +57,8 @@ internal sealed partial class WorklogManagementService
             filter,
             _ticketAliases,
             cancellationToken);
+
+        await LoadTicketDetailsAsync(context, page.Items, cancellationToken);
 
         foreach (var attachment in page.Items.SelectMany(x => x.Attachments))
         {
@@ -163,9 +168,7 @@ internal sealed partial class WorklogManagementService
 
             await context.SaveChangesAsync(cancellationToken);
 
-            ticket.Details = await context.Set<TicketDetails>()
-                .AsNoTracking()
-                .SingleAsync(details => details.TicketId == ticket.Id, cancellationToken);
+            await LoadTicketDetailsAsync(context, [ticket], cancellationToken);
 
             var attachmentsDirectory = GetAttachmentsDirectory(ticket);
 
@@ -256,5 +259,45 @@ internal sealed partial class WorklogManagementService
         await transaction.CommitAsync(CancellationToken.None);
 
         backups.ForEach(x => x.Delete());
+    }
+
+    private static async Task LoadTicketDetailsAsync(
+        WorklogManagementDbContext context,
+        IEnumerable<Ticket> tickets,
+        CancellationToken cancellationToken)
+    {
+        var ticketsById = tickets.ToDictionary(ticket => ticket.Id);
+        if (ticketsById.Count == 0)
+        {
+            return;
+        }
+
+        var ticketIds = ticketsById.Keys;
+
+        var values = await context.Tickets
+            .Where(ticket => ticketIds.Contains(ticket.Id))
+            .Select(ticket => new
+            {
+                TicketId = ticket.Id,
+                LatestStatusLog = context.TicketStatusLogs
+                    .Where(log => log.TicketId == ticket.Id)
+                    .OrderByDescending(log => log.StartedAt)
+                    .ThenByDescending(log => log.Id)
+                    .Select(log => new { log.Note, log.StartedAt })
+                    .FirstOrDefault(),
+                TimeSpentSeconds = context.Worklogs
+                    .Where(worklog => worklog.TicketId == ticket.Id)
+                    .Sum(worklog => (long)worklog.TimeSpentSeconds),
+            })
+            .ToListAsync(cancellationToken);
+
+        foreach (var value in values)
+        {
+            var ticket = ticketsById[value.TicketId];
+
+            ticket.StatusNote = value.LatestStatusLog?.Note;
+            ticket.StatusStartedAt = value.LatestStatusLog?.StartedAt;
+            ticket.TimeSpent = TimeSpan.FromSeconds(value.TimeSpentSeconds);
+        }
     }
 }

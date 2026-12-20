@@ -26,8 +26,11 @@ public static class ServiceCollectionExtensions
                     name: "dbcontext",
                     tags: ["db", "sql", "ef"]);
 
+            services.AddHttpClient();
+
             services.AddTransient<IWorklogManagementService>(provider => new WorklogManagementService(
                 provider.GetRequiredService<IDbContextFactory<WorklogManagementDbContext>>(),
+                provider.GetRequiredService<IHttpClientFactory>(),
                 Path.GetFullPath(attachmentsBaseDir)));
 
             return services;

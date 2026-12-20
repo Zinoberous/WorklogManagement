@@ -18,8 +18,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\WorklogManagement.Common\WorklogManagement.Common.csproj" />
     <ProjectReference Include="..\WorklogManagement.Data\WorklogManagement.Data.csproj" />
-    <ProjectReference Include="..\WorklogManagement.Shared\WorklogManagement.Shared.csproj" />
   </ItemGroup>
 
 </Project>

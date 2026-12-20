@@ -1,5 +1,6 @@
 ﻿using WorklogManagement.Data;
-using WorklogManagement.Data.Absences;
+using WorklogManagement.Domain;
+using WorklogManagement.Domain.Absences;
 
 namespace WorklogManagement.API.Absences;
 

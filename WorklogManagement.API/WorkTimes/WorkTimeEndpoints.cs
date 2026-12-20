@@ -1,5 +1,6 @@
 ﻿using WorklogManagement.Data;
-using WorklogManagement.Data.WorkTimes;
+using WorklogManagement.Domain;
+using WorklogManagement.Domain.WorkTimes;
 
 namespace WorklogManagement.API.WorkTimes;
 

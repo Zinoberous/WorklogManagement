@@ -1,7 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using WorklogManagement.Data.Attachments;
-using WorklogManagement.Data.Tickets;
-using WorklogManagement.Data.Worklogs;
+using WorklogManagement.Domain;
+using WorklogManagement.Domain.Tickets;
+using WorklogManagement.Domain.Worklogs;
 
 namespace WorklogManagement.Data;
 
@@ -37,7 +38,7 @@ internal sealed partial class WorklogManagementService
     {
         await using var context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
 
-        var page = await Page<Worklog>.ReadAsync(
+        var page = await PageQuery.ReadAsync(
             context.Worklogs.AsNoTracking(),
             sortBy,
             pageSize,

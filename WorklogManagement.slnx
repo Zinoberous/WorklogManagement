@@ -1,7 +1,8 @@
 <Solution>
   <Project Path="WorklogManagement.API/WorklogManagement.API.csproj" />
+  <Project Path="WorklogManagement.Common/WorklogManagement.Common.csproj" />
   <Project Path="WorklogManagement.Data/WorklogManagement.Data.csproj" />
+  <Project Path="WorklogManagement.Domain/WorklogManagement.Domain.csproj" />
   <Project Path="WorklogManagement.Migrations/WorklogManagement.Migrations.csproj" />
-  <Project Path="WorklogManagement.Shared/WorklogManagement.Shared.csproj" />
   <Project Path="WorklogManagement.UI/WorklogManagement.UI.csproj" />
 </Solution>
