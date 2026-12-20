@@ -1,4 +1,6 @@
-﻿using WorklogManagement.Shared;
+﻿using WorklogManagement.Domain.Absences;
+using WorklogManagement.Domain.Holidays;
+using WorklogManagement.Domain.WorkTimes;
 
 namespace WorklogManagement.UI.Components.Pages.Home;
 

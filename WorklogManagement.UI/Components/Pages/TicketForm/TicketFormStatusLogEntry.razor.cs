@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
-using WorklogManagement.Shared;
+using WorklogManagement.Domain.Tickets;
 
 namespace WorklogManagement.UI.Components.Pages.TicketForm;
 
@@ -14,26 +14,23 @@ public partial class TicketFormStatusLogEntry
     [Inject]
     private TimeProvider TimeProvider { get; set; } = null!;
 
-    private DateTime StartedAtLocal => StatusLog.StartedAt.Kind switch
-    {
-        DateTimeKind.Local => StatusLog.StartedAt,
-        DateTimeKind.Utc => TimeZoneInfo.ConvertTimeFromUtc(StatusLog.StartedAt, TimeProvider.LocalTimeZone),
-        _ => TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(StatusLog.StartedAt, DateTimeKind.Utc), TimeProvider.LocalTimeZone),
-    };
+    private DateTimeOffset? StartedAtLocal => StatusLog.StartedAt is { } startedAt
+        ? TimeZoneInfo.ConvertTime(startedAt, TimeProvider.LocalTimeZone)
+        : null;
 
     private string Note
     {
         get => StatusLog.Note ?? string.Empty;
-        set => _ = UpdateStatusLogAsync(StatusLog with { Note = value });
+        set => _ = OnEdit.InvokeAsync(new TicketStatusLog
+        {
+            Id = StatusLog.Id,
+            TicketId = StatusLog.TicketId,
+            Status = StatusLog.Status,
+            Note = value,
+        });
     }
 
     private bool ShowNote { get; set; }
 
     private void ToggleNote() => ShowNote = !ShowNote;
-
-    private async Task UpdateStatusLogAsync(TicketStatusLog statusLog)
-    {
-        StatusLog = statusLog;
-        await OnEdit.InvokeAsync(statusLog);
-    }
 }

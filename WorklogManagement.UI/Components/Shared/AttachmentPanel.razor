@@ -1,3 +1,5 @@
+@typeparam TAttachment where TAttachment : AttachmentEntity
+
 <div class="attachment-panel">
     <RadzenCard Variant="Variant.Outlined">
         <FlexCol Style="@(Attachments.Any() ? null : "gap: 0;")">
@@ -17,7 +19,7 @@
                     <FlexRow @key="attachment.Name">
                         <RadzenText>@attachment.Name</RadzenText>
                         <FlexFill>
-                            <RadzenTextBox Placeholder="Kommentar:" Value="@attachment.Comment" ValueChanged="@((value) => Edit(attachment with { Comment = value }))" />
+                            <RadzenTextBox Placeholder="Kommentar:" Value="@attachment.Comment" ValueChanged="@((value) => Edit(attachment, value))" />
                         </FlexFill>
                         <RadzenIcon Icon="download_2" @onclick="(() => Download(attachment))" />
                         <RadzenIcon Icon="delete" @onclick="(() => Remove(attachment))" />

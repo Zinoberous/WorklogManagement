@@ -1,11 +1,7 @@
 ﻿namespace WorklogManagement.Domain.Core;
 
-public abstract class AttachmentEntity : EntityBase
+public abstract class AttachmentEntity : Entity
 {
-    protected AttachmentEntity(int id) : base(id) { }
-
-    protected AttachmentEntity() { }
-
     public required string Name { get; set; }
 
     public string? Comment { get; set; }

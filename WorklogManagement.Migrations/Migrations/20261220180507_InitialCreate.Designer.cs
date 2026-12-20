@@ -12,8 +12,8 @@ using WorklogManagement.Data;
 namespace WorklogManagement.Migrations.Migrations;
 
 [DbContext(typeof(WorklogManagementDbContext))]
-[Migration("20261218150832_InitialCreate")]
-partial class _20261218150832_InitialCreate
+[Migration("20261220180507_InitialCreate")]
+partial class _20261220180507_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -26,7 +26,7 @@ partial class _20261218150832_InitialCreate
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-        modelBuilder.Entity("WorklogManagement.Data.Absences.Absence", b =>
+        modelBuilder.Entity("WorklogManagement.Domain.Absences.Absence", b =>
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
@@ -46,12 +46,6 @@ partial class _20261218150832_InitialCreate
                 b.Property<string>("Note")
                     .HasColumnType("text");
 
-                b.Property<uint>("RowVersion")
-                    .IsConcurrencyToken()
-                    .ValueGeneratedOnAddOrUpdate()
-                    .HasColumnType("xid")
-                    .HasColumnName("xmin");
-
                 b.HasKey("Id");
 
                 b.HasIndex("AbsenceTypeId");
@@ -59,7 +53,7 @@ partial class _20261218150832_InitialCreate
                 b.ToTable("Absence");
             });
 
-        modelBuilder.Entity("WorklogManagement.Data.Absences.AbsenceTypeLookup", b =>
+        modelBuilder.Entity("WorklogManagement.Domain.Absences.AbsenceTypeLookup", b =>
             {
                 b.Property<int>("Id")
                     .HasColumnType("integer");
@@ -68,12 +62,6 @@ partial class _20261218150832_InitialCreate
                     .IsRequired()
                     .HasMaxLength(255)
                     .HasColumnType("character varying(255)");
-
-                b.Property<uint>("RowVersion")
-                    .IsConcurrencyToken()
-                    .ValueGeneratedOnAddOrUpdate()
-                    .HasColumnType("xid")
-                    .HasColumnName("xmin");
 
                 b.HasKey("Id");
 
@@ -100,7 +88,27 @@ partial class _20261218150832_InitialCreate
                     });
             });
 
-        modelBuilder.Entity("WorklogManagement.Data.Tickets.Ticket", b =>
+        modelBuilder.Entity("WorklogManagement.Domain.Tickets.RefTicket", b =>
+            {
+                b.Property<int>("Id")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer")
+                    .HasColumnName("TicketStatusId");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.HasKey("Id");
+
+                b.ToTable((string)null);
+
+                b.ToView("Ticket", (string)null);
+            });
+
+        modelBuilder.Entity("WorklogManagement.Domain.Tickets.Ticket", b =>
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
@@ -120,12 +128,6 @@ partial class _20261218150832_InitialCreate
                 b.Property<int?>("RefId")
                     .HasColumnType("integer");
 
-                b.Property<uint>("RowVersion")
-                    .IsConcurrencyToken()
-                    .ValueGeneratedOnAddOrUpdate()
-                    .HasColumnType("xid")
-                    .HasColumnName("xmin");
-
                 b.Property<int>("TicketStatusId")
                     .HasColumnType("integer");
 
@@ -144,7 +146,7 @@ partial class _20261218150832_InitialCreate
                 b.ToTable("Ticket");
             });
 
-        modelBuilder.Entity("WorklogManagement.Data.Tickets.TicketAttachment", b =>
+        modelBuilder.Entity("WorklogManagement.Domain.Tickets.TicketAttachment", b =>
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
@@ -160,12 +162,6 @@ partial class _20261218150832_InitialCreate
                     .HasMaxLength(255)
                     .HasColumnType("character varying(255)");
 
-                b.Property<uint>("RowVersion")
-                    .IsConcurrencyToken()
-                    .ValueGeneratedOnAddOrUpdate()
-                    .HasColumnType("xid")
-                    .HasColumnName("xmin");
-
                 b.Property<int>("TicketId")
                     .HasColumnType("integer");
 
@@ -177,7 +173,7 @@ partial class _20261218150832_InitialCreate
                 b.ToTable("TicketAttachment");
             });
 
-        modelBuilder.Entity("WorklogManagement.Data.Tickets.TicketStatusLog", b =>
+        modelBuilder.Entity("WorklogManagement.Domain.Tickets.TicketStatusLog", b =>
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
@@ -187,12 +183,6 @@ partial class _20261218150832_InitialCreate
 
                 b.Property<string>("Note")
                     .HasColumnType("text");
-
-                b.Property<uint>("RowVersion")
-                    .IsConcurrencyToken()
-                    .ValueGeneratedOnAddOrUpdate()
-                    .HasColumnType("xid")
-                    .HasColumnName("xmin");
 
                 b.Property<DateTimeOffset>("StartedAt")
                     .ValueGeneratedOnAdd()
@@ -214,7 +204,7 @@ partial class _20261218150832_InitialCreate
                 b.ToTable("TicketStatusLog");
             });
 
-        modelBuilder.Entity("WorklogManagement.Data.Tickets.TicketStatusLookup", b =>
+        modelBuilder.Entity("WorklogManagement.Domain.Tickets.TicketStatusLookup", b =>
             {
                 b.Property<int>("Id")
                     .HasColumnType("integer");
@@ -223,12 +213,6 @@ partial class _20261218150832_InitialCreate
                     .IsRequired()
                     .HasMaxLength(255)
                     .HasColumnType("character varying(255)");
-
-                b.Property<uint>("RowVersion")
-                    .IsConcurrencyToken()
-                    .ValueGeneratedOnAddOrUpdate()
-                    .HasColumnType("xid")
-                    .HasColumnName("xmin");
 
                 b.HasKey("Id");
 
@@ -280,7 +264,7 @@ partial class _20261218150832_InitialCreate
                     });
             });
 
-        modelBuilder.Entity("WorklogManagement.Data.WorkTimes.WorkTime", b =>
+        modelBuilder.Entity("WorklogManagement.Domain.WorkTimes.WorkTime", b =>
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
@@ -300,12 +284,6 @@ partial class _20261218150832_InitialCreate
                 b.Property<string>("Note")
                     .HasColumnType("text");
 
-                b.Property<uint>("RowVersion")
-                    .IsConcurrencyToken()
-                    .ValueGeneratedOnAddOrUpdate()
-                    .HasColumnType("xid")
-                    .HasColumnName("xmin");
-
                 b.Property<int>("WorkTimeTypeId")
                     .HasColumnType("integer");
 
@@ -316,7 +294,7 @@ partial class _20261218150832_InitialCreate
                 b.ToTable("WorkTime");
             });
 
-        modelBuilder.Entity("WorklogManagement.Data.WorkTimes.WorkTimeTypeLookup", b =>
+        modelBuilder.Entity("WorklogManagement.Domain.WorkTimes.WorkTimeTypeLookup", b =>
             {
                 b.Property<int>("Id")
                     .HasColumnType("integer");
@@ -325,12 +303,6 @@ partial class _20261218150832_InitialCreate
                     .IsRequired()
                     .HasMaxLength(255)
                     .HasColumnType("character varying(255)");
-
-                b.Property<uint>("RowVersion")
-                    .IsConcurrencyToken()
-                    .ValueGeneratedOnAddOrUpdate()
-                    .HasColumnType("xid")
-                    .HasColumnName("xmin");
 
                 b.HasKey("Id");
 
@@ -352,7 +324,7 @@ partial class _20261218150832_InitialCreate
                     });
             });
 
-        modelBuilder.Entity("WorklogManagement.Data.Worklogs.Worklog", b =>
+        modelBuilder.Entity("WorklogManagement.Domain.Worklogs.Worklog", b =>
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
@@ -367,12 +339,6 @@ partial class _20261218150832_InitialCreate
                     .HasColumnType("text")
                     .UseCollation("db_search");
 
-                b.Property<uint>("RowVersion")
-                    .IsConcurrencyToken()
-                    .ValueGeneratedOnAddOrUpdate()
-                    .HasColumnType("xid")
-                    .HasColumnName("xmin");
-
                 b.Property<int>("TicketId")
                     .HasColumnType("integer");
 
@@ -386,7 +352,7 @@ partial class _20261218150832_InitialCreate
                 b.ToTable("Worklog");
             });
 
-        modelBuilder.Entity("WorklogManagement.Data.Worklogs.WorklogAttachment", b =>
+        modelBuilder.Entity("WorklogManagement.Domain.Worklogs.WorklogAttachment", b =>
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
@@ -402,12 +368,6 @@ partial class _20261218150832_InitialCreate
                     .HasMaxLength(255)
                     .HasColumnType("character varying(255)");
 
-                b.Property<uint>("RowVersion")
-                    .IsConcurrencyToken()
-                    .ValueGeneratedOnAddOrUpdate()
-                    .HasColumnType("xid")
-                    .HasColumnName("xmin");
-
                 b.Property<int>("WorklogId")
                     .HasColumnType("integer");
 
@@ -419,73 +379,97 @@ partial class _20261218150832_InitialCreate
                 b.ToTable("WorklogAttachment");
             });
 
-        modelBuilder.Entity("WorklogManagement.Data.Absences.Absence", b =>
+        modelBuilder.Entity("WorklogManagement.Domain.Absences.Absence", b =>
             {
-                b.HasOne("WorklogManagement.Data.Absences.AbsenceTypeLookup", null)
+                b.HasOne("WorklogManagement.Domain.Absences.AbsenceTypeLookup", null)
                     .WithMany()
                     .HasForeignKey("AbsenceTypeId")
                     .IsRequired();
             });
 
-        modelBuilder.Entity("WorklogManagement.Data.Tickets.Ticket", b =>
+        modelBuilder.Entity("WorklogManagement.Domain.Tickets.Ticket", b =>
             {
-                b.HasOne("WorklogManagement.Data.Tickets.Ticket", null)
+                b.HasOne("WorklogManagement.Domain.Tickets.RefTicket", "Ref")
                     .WithMany()
                     .HasForeignKey("RefId");
 
-                b.HasOne("WorklogManagement.Data.Tickets.TicketStatusLookup", null)
+                b.HasOne("WorklogManagement.Domain.Tickets.Ticket", null)
+                    .WithMany()
+                    .HasForeignKey("RefId");
+
+                b.HasOne("WorklogManagement.Domain.Tickets.TicketStatusLookup", null)
                     .WithMany()
                     .HasForeignKey("TicketStatusId")
                     .IsRequired();
+
+                b.Navigation("Ref");
             });
 
-        modelBuilder.Entity("WorklogManagement.Data.Tickets.TicketAttachment", b =>
+        modelBuilder.Entity("WorklogManagement.Domain.Tickets.TicketAttachment", b =>
             {
-                b.HasOne("WorklogManagement.Data.Tickets.Ticket", null)
-                    .WithMany()
+                b.HasOne("WorklogManagement.Domain.Tickets.Ticket", null)
+                    .WithMany("Attachments")
                     .HasForeignKey("TicketId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
 
-        modelBuilder.Entity("WorklogManagement.Data.Tickets.TicketStatusLog", b =>
+        modelBuilder.Entity("WorklogManagement.Domain.Tickets.TicketStatusLog", b =>
             {
-                b.HasOne("WorklogManagement.Data.Tickets.Ticket", null)
+                b.HasOne("WorklogManagement.Domain.Tickets.Ticket", null)
                     .WithMany()
                     .HasForeignKey("TicketId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("WorklogManagement.Data.Tickets.TicketStatusLookup", null)
+                b.HasOne("WorklogManagement.Domain.Tickets.TicketStatusLookup", null)
                     .WithMany()
                     .HasForeignKey("TicketStatusId")
                     .IsRequired();
             });
 
-        modelBuilder.Entity("WorklogManagement.Data.WorkTimes.WorkTime", b =>
+        modelBuilder.Entity("WorklogManagement.Domain.WorkTimes.WorkTime", b =>
             {
-                b.HasOne("WorklogManagement.Data.WorkTimes.WorkTimeTypeLookup", null)
+                b.HasOne("WorklogManagement.Domain.WorkTimes.WorkTimeTypeLookup", null)
                     .WithMany()
                     .HasForeignKey("WorkTimeTypeId")
                     .IsRequired();
             });
 
-        modelBuilder.Entity("WorklogManagement.Data.Worklogs.Worklog", b =>
+        modelBuilder.Entity("WorklogManagement.Domain.Worklogs.Worklog", b =>
             {
-                b.HasOne("WorklogManagement.Data.Tickets.Ticket", null)
+                b.HasOne("WorklogManagement.Domain.Tickets.RefTicket", "Ticket")
+                    .WithMany()
+                    .HasForeignKey("TicketId")
+                    .OnDelete(DeleteBehavior.ClientNoAction)
+                    .IsRequired();
+
+                b.HasOne("WorklogManagement.Domain.Tickets.Ticket", null)
                     .WithMany()
                     .HasForeignKey("TicketId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+
+                b.Navigation("Ticket");
             });
 
-        modelBuilder.Entity("WorklogManagement.Data.Worklogs.WorklogAttachment", b =>
+        modelBuilder.Entity("WorklogManagement.Domain.Worklogs.WorklogAttachment", b =>
             {
-                b.HasOne("WorklogManagement.Data.Worklogs.Worklog", null)
-                    .WithMany()
+                b.HasOne("WorklogManagement.Domain.Worklogs.Worklog", null)
+                    .WithMany("Attachments")
                     .HasForeignKey("WorklogId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("WorklogManagement.Domain.Tickets.Ticket", b =>
+            {
+                b.Navigation("Attachments");
+            });
+
+        modelBuilder.Entity("WorklogManagement.Domain.Worklogs.Worklog", b =>
+            {
+                b.Navigation("Attachments");
             });
 #pragma warning restore 612, 618
     }

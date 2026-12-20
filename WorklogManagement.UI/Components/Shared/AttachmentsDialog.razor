@@ -1,3 +1,5 @@
+@typeparam TAttachment where TAttachment : AttachmentEntity
+
 <Dialog IsOpen="@IsOpen" IsOpenChanged="@IsOpenChanged" Title="@Title">
-    <AttachmentPanel Attachments="@Attachments" AttachmentsChanged="@AttachmentsChanged" />
+    <AttachmentPanel TAttachment="TAttachment" CreateAttachment="@CreateAttachment" Attachments="@Attachments" AttachmentsChanged="@AttachmentsChanged" />
 </Dialog>

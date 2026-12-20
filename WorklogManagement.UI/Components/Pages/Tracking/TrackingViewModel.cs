@@ -1,4 +1,4 @@
-﻿using WorklogManagement.Shared;
+﻿using WorklogManagement.Domain.Worklogs;
 using WorklogManagement.UI.Components.Pages.Base;
 using WorklogManagement.UI.Services;
 
@@ -98,9 +98,9 @@ public class TrackingViewModel(
         }
     }
 
-    public async Task<bool> SaveWorklogAsync(Worklog? worklog = null)
+    public async Task<bool> SaveWorklogAsync(WorklogUpsertRequest? request = null)
     {
-        if (worklog is null)
+        if (request is null)
         {
             try
             {
@@ -112,15 +112,10 @@ public class TrackingViewModel(
                     return false;
                 }
 
-                worklog = new()
+                request = new()
                 {
                     Date = SelectedDate,
-                    Ticket = new()
-                    {
-                        Id = defaultTicket.Id,
-                        Title = defaultTicket.Title,
-                        Status = defaultTicket.Status,
-                    },
+                    TicketId = defaultTicket.Id,
                     TimeSpent = TimeSpan.Zero,
                 };
             }
@@ -135,7 +130,7 @@ public class TrackingViewModel(
 
         try
         {
-            savedWorklog = await _dataService.SaveWorklogAsync(worklog);
+            savedWorklog = await _dataService.SaveWorklogAsync(request);
         }
         catch
         {

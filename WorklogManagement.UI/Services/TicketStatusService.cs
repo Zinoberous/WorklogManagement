@@ -1,4 +1,4 @@
-using WorklogManagement.Data.Tickets;
+﻿using WorklogManagement.Domain.Tickets;
 
 namespace WorklogManagement.UI.Services;
 

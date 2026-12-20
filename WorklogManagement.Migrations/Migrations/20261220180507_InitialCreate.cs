@@ -9,7 +9,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace WorklogManagement.Migrations.Migrations;
 
 /// <inheritdoc />
-public partial class _20261218150832_InitialCreate : Migration
+public partial class _20261220180507_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -23,7 +23,6 @@ public partial class _20261218150832_InitialCreate : Migration
             columns: table => new
             {
                 Id = table.Column<int>(type: "integer", nullable: false),
-                xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false),
                 Name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false)
             },
             constraints: table =>
@@ -36,7 +35,6 @@ public partial class _20261218150832_InitialCreate : Migration
             columns: table => new
             {
                 Id = table.Column<int>(type: "integer", nullable: false),
-                xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false),
                 Name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false)
             },
             constraints: table =>
@@ -49,7 +47,6 @@ public partial class _20261218150832_InitialCreate : Migration
             columns: table => new
             {
                 Id = table.Column<int>(type: "integer", nullable: false),
-                xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false),
                 Name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false)
             },
             constraints: table =>
@@ -66,8 +63,7 @@ public partial class _20261218150832_InitialCreate : Migration
                 AbsenceTypeId = table.Column<int>(type: "integer", nullable: false),
                 Date = table.Column<DateOnly>(type: "date", nullable: false),
                 DurationSeconds = table.Column<int>(type: "integer", nullable: false),
-                Note = table.Column<string>(type: "text", nullable: true),
-                xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false)
+                Note = table.Column<string>(type: "text", nullable: true)
             },
             constraints: table =>
             {
@@ -89,8 +85,7 @@ public partial class _20261218150832_InitialCreate : Migration
                 Title = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false, collation: "db_search"),
                 Description = table.Column<string>(type: "text", nullable: true, collation: "db_search"),
                 TicketStatusId = table.Column<int>(type: "integer", nullable: false),
-                CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
-                xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false)
+                CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
             },
             constraints: table =>
             {
@@ -117,8 +112,7 @@ public partial class _20261218150832_InitialCreate : Migration
                 Date = table.Column<DateOnly>(type: "date", nullable: false),
                 ExpectedSeconds = table.Column<int>(type: "integer", nullable: false),
                 ActualSeconds = table.Column<int>(type: "integer", nullable: false),
-                Note = table.Column<string>(type: "text", nullable: true),
-                xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false)
+                Note = table.Column<string>(type: "text", nullable: true)
             },
             constraints: table =>
             {
@@ -137,7 +131,6 @@ public partial class _20261218150832_InitialCreate : Migration
                 Id = table.Column<int>(type: "integer", nullable: false)
                     .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                 TicketId = table.Column<int>(type: "integer", nullable: false),
-                xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false),
                 Name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
                 Comment = table.Column<string>(type: "text", nullable: true)
             },
@@ -161,8 +154,7 @@ public partial class _20261218150832_InitialCreate : Migration
                 TicketId = table.Column<int>(type: "integer", nullable: false),
                 TicketStatusId = table.Column<int>(type: "integer", nullable: false),
                 StartedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
-                Note = table.Column<string>(type: "text", nullable: true),
-                xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false)
+                Note = table.Column<string>(type: "text", nullable: true)
             },
             constraints: table =>
             {
@@ -189,8 +181,7 @@ public partial class _20261218150832_InitialCreate : Migration
                 TicketId = table.Column<int>(type: "integer", nullable: false),
                 Date = table.Column<DateOnly>(type: "date", nullable: false),
                 TimeSpentSeconds = table.Column<int>(type: "integer", nullable: false),
-                Description = table.Column<string>(type: "text", nullable: true, collation: "db_search"),
-                xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false)
+                Description = table.Column<string>(type: "text", nullable: true, collation: "db_search")
             },
             constraints: table =>
             {
@@ -210,7 +201,6 @@ public partial class _20261218150832_InitialCreate : Migration
                 Id = table.Column<int>(type: "integer", nullable: false)
                     .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                 WorklogId = table.Column<int>(type: "integer", nullable: false),
-                xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false),
                 Name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
                 Comment = table.Column<string>(type: "text", nullable: true)
             },

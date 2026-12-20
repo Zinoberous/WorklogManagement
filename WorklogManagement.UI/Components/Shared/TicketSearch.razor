@@ -1,9 +1,10 @@
-
 <RadzenDropDown
+    TValue="int?"
     Placeholder="@Placeholder"
-    Value="@Value"
-    ValueChanged="@ValueChanged"
-    Data="@Tickets"
+    Value="@Value?.Id"
+    ValueChanged="@SelectTicketAsync"
+    ValueProperty="@nameof(RefTicket.Id)"
+    Data="@(Value is { } selected && !Tickets.Any(ticket => ticket.Id == selected.Id) ? Tickets.Prepend(selected) : Tickets)"
     TextProperty="@nameof(RefTicket.Title)"
     Template="@Template"
     AllowFiltering

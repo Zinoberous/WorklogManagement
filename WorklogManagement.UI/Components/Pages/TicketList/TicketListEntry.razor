@@ -43,6 +43,8 @@
     </Accordion>
 </FlexCol>
 <AttachmentsDialog
+    TAttachment="TicketAttachment"
+    CreateAttachment="@((name, data) => new TicketAttachment { TicketId = Ticket.Id, Name = name, Data = data })"
     @bind-IsOpen="IsOpenAttachmentsDialog"
     Title="@Title"
     Attachments="@Attachments"

@@ -1,5 +1,3 @@
-@using WorklogManagement.UI.Calendar
-
 @page "/checkin"
 @inherits BasePage<CheckInViewModel>
 
@@ -25,11 +23,11 @@
                         @key="workTime.Id"
                         Type="@CalendarPresentation.WorkTimeLabels[workTime.Type]"
                         Actual="@workTime.Actual"
-                        ActualChanged="@(actual => ViewModel.SaveWorkTimeAsync(workTime with { Actual = actual }))"
+                        ActualChanged="@(actual => ViewModel.EditWorkTimeAsync(workTime, copy => copy.Actual = actual))"
                         Expected="@workTime.Expected"
-                        ExpectedChanged="@(expected => ViewModel.SaveWorkTimeAsync(workTime with { Expected = expected }))"
+                        ExpectedChanged="@(expected => ViewModel.EditWorkTimeAsync(workTime, copy => copy.Expected = expected))"
                         Note="@workTime.Note"
-                        NoteChanged="@(note => ViewModel.SaveWorkTimeAsync(workTime with { Note = note }))"
+                        NoteChanged="@(note => ViewModel.EditWorkTimeAsync(workTime, copy => copy.Note = note))"
                         OnDelete="@(() => ViewModel.DeleteWorkTimeAsync(workTime))"
                     />
                 }
@@ -39,9 +37,9 @@
                         @key="absence.Id"
                         Type="@CalendarPresentation.AbsenceLabels[absence.Type]"
                         Actual="@absence.Duration"
-                        ActualChanged="@(duration => ViewModel.SaveAbsenceAsync(absence with { Duration = duration }))"
+                        ActualChanged="@(duration => ViewModel.EditAbsenceAsync(absence, copy => copy.Duration = duration))"
                         Note="@absence.Note"
-                        NoteChanged="@(note => ViewModel.SaveAbsenceAsync(absence with { Note = note }))"
+                        NoteChanged="@(note => ViewModel.EditAbsenceAsync(absence, copy => copy.Note = note))"
                         OnDelete="@(() => ViewModel.DeleteAbsenceAsync(absence))"
                     />
                 }

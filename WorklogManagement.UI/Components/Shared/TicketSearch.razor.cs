@@ -1,20 +1,19 @@
-﻿using System.Reflection.Metadata;
-using Microsoft.AspNetCore.Components;
+﻿using Microsoft.AspNetCore.Components;
 using Radzen;
-using WorklogManagement.Shared;
+using System.Reflection.Metadata;
+using WorklogManagement.Domain.Tickets;
 using WorklogManagement.UI.Services;
-using WorklogManagement.Data.Tickets;
-using Ticket = WorklogManagement.UI.Tickets.Ticket;
+using WorklogManagement.UI.Tickets;
 
 namespace WorklogManagement.UI.Components.Shared;
 
 public partial class TicketSearch
 {
     [Parameter]
-    public Ticket? Value { get; set; }
+    public RefTicket? Value { get; set; }
 
     [Parameter]
-    public EventCallback<Ticket?> ValueChanged { get; set; }
+    public EventCallback<RefTicket?> ValueChanged { get; set; }
 
     [Parameter]
     public string Placeholder { get; set; } = string.Empty;
@@ -25,7 +24,7 @@ public partial class TicketSearch
     [Inject]
     private IDataService DataService { get; set; } = null!;
 
-    private IEnumerable<Ticket> Tickets { get; set; } = [];
+    private IEnumerable<RefTicket> Tickets { get; set; } = [];
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -37,6 +36,9 @@ public partial class TicketSearch
         }
     }
 
+    private Task SelectTicketAsync(int? id)
+        => ValueChanged.InvokeAsync(id is null ? null : Tickets.FirstOrDefault(ticket => ticket.Id == id));
+
     private async Task LoadData(LoadDataArgs args) => await Search(args.Filter);
     private async Task Search(string? searchText)
     {
@@ -44,9 +46,10 @@ public partial class TicketSearch
             ? await DataService.GetTicketsAsync(0, 0, $"id == 1 or status == {(int)TicketStatus.Running}")
             : await DataService.GetTicketsAsync(0, 0, $@"Title.Contains(""{searchText}"")");
 
-        Tickets = searchResult.Items
+        Tickets = [.. searchResult.Items
             .OrderBy(x => TicketPresentation.TicketStatusDone.Contains(x.Status) ? 1 : 0)
-            .ThenBy(x => x.Id);
+            .ThenBy(x => x.Id)
+            .Select(ticket => new RefTicket { Id = ticket.Id, Title = ticket.Title, Status = ticket.Status })];
 
         await InvokeAsync(StateHasChanged);
     }

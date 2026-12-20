@@ -6,12 +6,12 @@
             </FlexFill>
             <TicketStatusDropDown @bind-Value="Status" />
         </FlexRow>
-        <TicketSearch Placeholder="Referenz:" @bind-Value="RefTicketSearch" AllowClear />
+        <TicketSearch Placeholder="Referenz:" @bind-Value="Ref" AllowClear />
         <div>
             <RadzenLabel Text="Beschreibung:" />
             <Editor Placeholder="Beschreibung:" @bind-Value="Description" />
         </div>
-        <AttachmentPanel Attachments="@Attachments" AttachmentsChanged="@AttachmentsChanged" />
+        <AttachmentPanel TAttachment="TicketAttachment" CreateAttachment="@((name, data) => new TicketAttachment { Name = name, Data = data })" Attachments="@Attachments" AttachmentsChanged="@AttachmentsChanged" />
         <FlexRow>
             <FlexFill />
             <RadzenButton Click="@Close">Abbrechen</RadzenButton>

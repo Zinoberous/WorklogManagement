@@ -33,6 +33,8 @@
     </Accordion>
 </FlexCol>
 <AttachmentsDialog
+    TAttachment="WorklogAttachment"
+    CreateAttachment="@((name, data) => new WorklogAttachment { WorklogId = Worklog.Id, Name = name, Data = data })"
     @bind-IsOpen="IsOpenAttachmentsDialog"
     Title="Anhänge"
     Attachments="@Attachments"

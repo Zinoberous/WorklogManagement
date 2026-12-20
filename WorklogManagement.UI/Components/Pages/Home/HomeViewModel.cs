@@ -1,4 +1,7 @@
-﻿using WorklogManagement.Data.Statistics;
+﻿using WorklogManagement.Domain.Absences;
+using WorklogManagement.Domain.Holidays;
+using WorklogManagement.Domain.Statistics;
+using WorklogManagement.Domain.WorkTimes;
 using WorklogManagement.UI.Components.Pages.Base;
 using WorklogManagement.UI.Services;
 

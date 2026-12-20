@@ -1,8 +1,6 @@
 ﻿using Microsoft.AspNetCore.Components;
-using WorklogManagement.Shared;
-using WorklogManagement.Data.Tickets;
-using Ticket = WorklogManagement.UI.Tickets.Ticket;
-using TicketAttachment = WorklogManagement.UI.Tickets.TicketAttachment;
+using WorklogManagement.Domain.Tickets;
+using WorklogManagement.UI.Extensions;
 
 namespace WorklogManagement.UI.Components.Pages.TicketList;
 
@@ -12,7 +10,7 @@ public partial class TicketListEntry
     public required Ticket Ticket { get; set; }
 
     [Parameter]
-    public EventCallback<Ticket> OnEdit { get; set; }
+    public EventCallback<TicketUpsertRequest> OnEdit { get; set; }
 
     [Parameter]
     public EventCallback OnDelete { get; set; }
@@ -20,13 +18,13 @@ public partial class TicketListEntry
     private string Title
     {
         get => Ticket.Title;
-        set => _ = UpdateTicketAsync(Ticket with { Title = value });
+        set => _ = UpdateTicketAsync(Ticket.ToUpsertRequest() with { Title = value });
     }
 
     private string Description
     {
         get => Ticket.Description ?? string.Empty;
-        set => _ = UpdateTicketAsync(Ticket with { Description = value });
+        set => _ = UpdateTicketAsync(Ticket.ToUpsertRequest() with { Description = value });
     }
 
     private bool ShowDescription { get; set; }
@@ -35,21 +33,8 @@ public partial class TicketListEntry
 
     private IEnumerable<TicketAttachment> Attachments => Ticket.Attachments;
 
-    private async Task AttachmentsChanged(IEnumerable<Attachment> attachments)
-    {
-        var value = attachments
-            .Select(x => new TicketAttachment
-            {
-                Id = x.Id,
-                TicketId = Ticket.Id,
-                Name = x.Name,
-                Comment = x.Comment,
-                Data = x.Data,
-            })
-            .ToArray();
-
-        await UpdateTicketAsync(Ticket with { Attachments = value });
-    }
+    private Task AttachmentsChanged(IEnumerable<TicketAttachment> attachments)
+        => UpdateTicketAsync(Ticket.ToUpsertRequest() with { Attachments = [.. attachments] });
 
     private bool IsOpenAttachmentsDialog { get; set; }
 
@@ -60,23 +45,20 @@ public partial class TicketListEntry
         get => Ticket.Status;
         set
         {
-            _ = UpdateTicketAsync(Ticket with { Status = value, StatusNote = null, StatusStartedAt = DateTime.UtcNow });
+            _ = UpdateTicketAsync(Ticket.ToUpsertRequest() with { Status = value, StatusNote = null });
         }
     }
 
     private string StatusNote
     {
         get => Ticket.StatusNote ?? string.Empty;
-        set => _ = UpdateTicketAsync(Ticket with { StatusNote = value });
+        set => _ = UpdateTicketAsync(Ticket.ToUpsertRequest() with { StatusNote = value });
     }
 
     private bool ShowStatusNote { get; set; }
 
     private void ToggleStatusNote() => ShowStatusNote = !ShowStatusNote;
 
-    private async Task UpdateTicketAsync(Ticket ticket)
-    {
-        Ticket = ticket;
-        await OnEdit.InvokeAsync(ticket);
-    }
+    private Task UpdateTicketAsync(TicketUpsertRequest request)
+        => OnEdit.InvokeAsync(request);
 }

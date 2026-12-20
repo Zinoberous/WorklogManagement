@@ -1,9 +1,10 @@
 ﻿using Blazored.LocalStorage;
-using WorklogManagement.Data;
-using WorklogManagement.Data.Tickets;
+using WorklogManagement.Domain;
+using WorklogManagement.Domain.Tickets;
 using WorklogManagement.UI.Components.Pages.Base;
+using WorklogManagement.UI.Extensions;
 using WorklogManagement.UI.Services;
-using Ticket = WorklogManagement.UI.Tickets.Ticket;
+using WorklogManagement.UI.Tickets;
 
 namespace WorklogManagement.UI.Components.Pages.TicketList;
 
@@ -139,15 +140,17 @@ public class TicketListViewModel(IDataService dataService, IPopupService popupSe
         }
     }
 
-    public async Task<bool> SaveTicketAsync(Ticket ticket)
+    public Task<bool> SaveTicketAsync(Ticket ticket)
+        => SaveTicketAsync(ticket.ToUpsertRequest());
+
+    public async Task<bool> SaveTicketAsync(TicketUpsertRequest request)
     {
-        Page = Page with { Items = [.. Page.Items.Select(x => x.Id == ticket.Id ? ticket : x)] };
 
         Ticket savedTicket;
 
         try
         {
-            savedTicket = await _dataService.SaveTicketAsync(ticket);
+            savedTicket = await _dataService.SaveTicketAsync(request);
         }
         catch
         {
@@ -156,7 +159,7 @@ public class TicketListViewModel(IDataService dataService, IPopupService popupSe
         }
 
         // nur wenn neuer Eintrag
-        if (savedTicket.Id != ticket.Id)
+        if (savedTicket.Id != request.Id)
         {
             _popupService.Success($"Ticket {savedTicket.Id} wurde gespeichert");
         }

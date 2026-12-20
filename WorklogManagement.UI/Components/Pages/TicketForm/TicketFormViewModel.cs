@@ -1,10 +1,8 @@
-﻿using WorklogManagement.Shared;
+﻿using WorklogManagement.Domain.Tickets;
+using WorklogManagement.Domain.Worklogs;
 using WorklogManagement.UI.Components.Pages.Base;
+using WorklogManagement.UI.Extensions;
 using WorklogManagement.UI.Services;
-using WorklogManagement.Data.Tickets;
-using Ticket = WorklogManagement.UI.Tickets.Ticket;
-using TicketAttachment = WorklogManagement.UI.Tickets.TicketAttachment;
-using TicketStatusLog = WorklogManagement.UI.Tickets.TicketStatusLog;
 
 namespace WorklogManagement.UI.Components.Pages.TicketForm;
 
@@ -21,25 +19,12 @@ public class TicketFormViewModel(IDataService dataService, INavigationService na
     public string Title
     {
         get => _ticket.Title;
-        set => _ = SaveTicketAsync(_ticket with { Title = value });
+        set => _ = SaveTicketAsync(_ticket.ToUpsertRequest() with { Title = value });
     }
 
     public IEnumerable<TicketAttachment> Attachments => _ticket.Attachments;
-    public async Task AttachmentsChanged(IEnumerable<Attachment> attachments)
-    {
-        await SaveTicketAsync(_ticket with
-        {
-            Attachments = [
-                .. attachments.Select(x => new TicketAttachment
-                {
-                    Id = x.Id,
-                    Name = x.Name,
-                    Comment = x.Comment,
-                    Data = x.Data,
-                })
-            ]
-        });
-    }
+    public Task AttachmentsChanged(IEnumerable<TicketAttachment> attachments)
+        => SaveTicketAsync(_ticket.ToUpsertRequest() with { Attachments = [.. attachments] });
 
     public bool IsOpenAttachmentsDialog { get; set => SetValue(ref field, value); } = false;
 
@@ -48,13 +33,13 @@ public class TicketFormViewModel(IDataService dataService, INavigationService na
     public TicketStatus Status
     {
         get => _ticket.Status;
-        set => _ = SaveTicketAsync(_ticket with { Status = value, StatusNote = null });
+        set => _ = SaveTicketAsync(_ticket.ToUpsertRequest() with { Status = value, StatusNote = null });
     }
 
     public string? StatusNote
     {
         get => _ticket.StatusNote;
-        set => _ = SaveTicketAsync(_ticket with { StatusNote = value });
+        set => _ = SaveTicketAsync(_ticket.ToUpsertRequest() with { StatusNote = value });
     }
 
     public bool IsOpenStatusNoteDialog { get; set => SetValue(ref field, value); } = false;
@@ -99,16 +84,16 @@ public class TicketFormViewModel(IDataService dataService, INavigationService na
 
     public void OpenSubTicketsDialog() => IsOpenSubTicketsDialog = true;
 
-    public Ticket? Ref
+    public RefTicket? Ref
     {
-        get => _ticket.Ref is not null ? new Ticket { Id = _ticket.Ref.Id, Title = _ticket.Ref.Title, Status = _ticket.Ref.Status } : null;
-        set => _ = SaveTicketAsync(_ticket with { Ref = value is not null ? new RefTicket { Id = value.Id, Title = value.Title, Status = value.Status } : null });
+        get => _ticket.Ref;
+        set => _ = SaveTicketAsync(_ticket.ToUpsertRequest() with { RefId = value?.Id });
     }
 
     public string? Description
     {
         get => _ticket.Description;
-        set => _ = SaveTicketAsync(_ticket with { Description = value });
+        set => _ = SaveTicketAsync(_ticket.ToUpsertRequest() with { Description = value });
     }
 
     public async Task LoadAsync(int ticketId)
@@ -167,11 +152,18 @@ public class TicketFormViewModel(IDataService dataService, INavigationService na
         }
     }
 
-    private async Task SaveTicketAsync(Ticket ticket)
+    private async Task SaveTicketAsync(TicketUpsertRequest request)
     {
-        _ticket = ticket;
+        try
+        {
+            _ticket = await _dataService.SaveTicketAsync(request);
+        }
+        catch
+        {
+            _popupService.Error("Fehler beim Speichern vom Ticket!");
+        }
 
-        await _dataService.SaveTicketAsync(ticket);
+        OnPropertyChanged(nameof(Title));
     }
 
     public async Task<bool> SaveStatusLogAsync(TicketStatusLog statusLog)
@@ -222,17 +214,12 @@ public class TicketFormViewModel(IDataService dataService, INavigationService na
         return true;
     }
 
-    public async Task<bool> SaveWorklogAsync(Worklog? worklog = null)
+    public async Task<bool> SaveWorklogAsync(WorklogUpsertRequest? request = null)
     {
-        worklog ??= new Worklog
+        request ??= new WorklogUpsertRequest
         {
             Date = DateOnly.FromDateTime(DateTimeOffset.Now.Date),
-            Ticket = new()
-            {
-                Id = _ticket.Id,
-                Title = _ticket.Title,
-                Status = _ticket.Status,
-            },
+            TicketId = _ticket.Id,
             TimeSpent = TimeSpan.Zero,
         };
 
@@ -240,7 +227,7 @@ public class TicketFormViewModel(IDataService dataService, INavigationService na
 
         try
         {
-            savedWorklog = await _dataService.SaveWorklogAsync(worklog);
+            savedWorklog = await _dataService.SaveWorklogAsync(request);
         }
         catch
         {
@@ -248,7 +235,7 @@ public class TicketFormViewModel(IDataService dataService, INavigationService na
             return false;
         }
 
-        Worklogs = [.. Worklogs.Where(x => x.Id != worklog.Id).Append(savedWorklog)];
+        Worklogs = [.. Worklogs.Where(x => x.Id != request.Id).Append(savedWorklog)];
 
         return true;
     }

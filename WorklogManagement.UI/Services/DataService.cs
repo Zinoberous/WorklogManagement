@@ -1,5 +1,10 @@
-﻿using WorklogManagement.Data;
-using WorklogManagement.Data.Statistics;
+﻿using WorklogManagement.Domain;
+using WorklogManagement.Domain.Absences;
+using WorklogManagement.Domain.Holidays;
+using WorklogManagement.Domain.Statistics;
+using WorklogManagement.Domain.Tickets;
+using WorklogManagement.Domain.Worklogs;
+using WorklogManagement.Domain.WorkTimes;
 
 namespace WorklogManagement.UI.Services;
 
@@ -37,7 +42,7 @@ public interface IDataService
 
     Task<Page<Ticket>> GetTicketsAsync(int pageSize, int pageIndex, string? filter = null, string? sortBy = null, CancellationToken cancellationToken = default);
 
-    Task<Ticket> SaveTicketAsync(Ticket ticket, CancellationToken cancellationToken = default);
+    Task<Ticket> SaveTicketAsync(TicketUpsertRequest request, CancellationToken cancellationToken = default);
 
     Task DeleteTicketAsync(int id, CancellationToken cancellationToken = default);
 
@@ -53,7 +58,7 @@ public interface IDataService
 
     Task<Page<Worklog>> GetWorklogsAsync(int pageSize, int pageIndex, string? filter = null, CancellationToken cancellationToken = default);
 
-    Task<Worklog> SaveWorklogAsync(Worklog worklog, CancellationToken cancellationToken = default);
+    Task<Worklog> SaveWorklogAsync(WorklogUpsertRequest request, CancellationToken cancellationToken = default);
 
     Task DeleteWorklogAsync(int id, CancellationToken cancellationToken = default);
 
@@ -182,19 +187,8 @@ public class DataService(ILoggerService<DataService> logger, IHttpClientFactory 
         return await ExecuteWithDataStateAsync<Page<Ticket>>(HttpMethod.Get, "tickets", queryParams, cancellationToken: cancellationToken);
     }
 
-    public async Task<Ticket> SaveTicketAsync(Ticket ticket, CancellationToken cancellationToken = default)
+    public async Task<Ticket> SaveTicketAsync(TicketUpsertRequest request, CancellationToken cancellationToken = default)
     {
-        var request = new
-        {
-            ticket.Id,
-            RefId = ticket.Ref?.Id,
-            ticket.Title,
-            ticket.Description,
-            ticket.Status,
-            ticket.StatusNote,
-            ticket.Attachments,
-        };
-
         return await ExecuteWithDataStateAsync<Ticket>(HttpMethod.Post, "tickets", content: request, cancellationToken: cancellationToken);
     }
 
@@ -245,18 +239,8 @@ public class DataService(ILoggerService<DataService> logger, IHttpClientFactory 
         return await ExecuteWithDataStateAsync<Page<Worklog>>(HttpMethod.Get, "worklogs", queryParams, cancellationToken: cancellationToken);
     }
 
-    public async Task<Worklog> SaveWorklogAsync(Worklog worklog, CancellationToken cancellationToken = default)
+    public async Task<Worklog> SaveWorklogAsync(WorklogUpsertRequest request, CancellationToken cancellationToken = default)
     {
-        var request = new
-        {
-            worklog.Id,
-            TicketId = worklog.Ticket.Id,
-            worklog.Date,
-            worklog.TimeSpent,
-            worklog.Description,
-            worklog.Attachments,
-        };
-
         return await ExecuteWithDataStateAsync<Worklog>(HttpMethod.Post, "worklogs", content: request, cancellationToken: cancellationToken);
     }
 
@@ -315,7 +299,7 @@ public class DataService(ILoggerService<DataService> logger, IHttpClientFactory 
                 return (T)(object)res;
             }
 
-            var resContent = (await res.Content.ReadFromJsonAsync<T>(cancellationToken))!;
+            var resContent = (await res.Content.ReadFromJsonAsync<T>(ApiResponseJson.Options, cancellationToken))!;
 
             _logger.LogInformation("Antwort {Methode} {API} {StatusCode} {@Content}", method.Method, api, statusCode, resContent);
 

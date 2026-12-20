@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Components;
-using WorklogManagement.Shared;
+using WorklogManagement.Domain.Worklogs;
+using WorklogManagement.UI.Extensions;
 
 namespace WorklogManagement.UI.Components.Pages.TicketForm;
 
@@ -9,7 +10,7 @@ public partial class TicketFormWorklogEntry
     public required Worklog Worklog { get; set; }
 
     [Parameter]
-    public EventCallback<Worklog> OnEdit { get; set; }
+    public EventCallback<WorklogUpsertRequest> OnEdit { get; set; }
 
     [Parameter]
     public EventCallback OnDelete { get; set; }
@@ -17,19 +18,19 @@ public partial class TicketFormWorklogEntry
     private DateOnly Date
     {
         get => Worklog.Date;
-        set => _ = UpdateWorklogAsync(Worklog with { Date = value });
+        set => _ = UpdateWorklogAsync(Worklog.ToUpsertRequest() with { Date = value });
     }
 
     private TimeSpan TimeSpent
     {
         get => Worklog.TimeSpent;
-        set => _ = UpdateWorklogAsync(Worklog with { TimeSpent = value });
+        set => _ = UpdateWorklogAsync(Worklog.ToUpsertRequest() with { TimeSpent = value });
     }
 
     private string Description
     {
         get => Worklog.Description ?? string.Empty;
-        set => _ = UpdateWorklogAsync(Worklog with { Description = value });
+        set => _ = UpdateWorklogAsync(Worklog.ToUpsertRequest() with { Description = value });
     }
 
     private bool ShowDescription { get; set; }
@@ -38,29 +39,13 @@ public partial class TicketFormWorklogEntry
 
     private IEnumerable<WorklogAttachment> Attachments => Worklog.Attachments;
 
-    private async Task AttachmentsChanged(IEnumerable<Attachment> attachments)
-    {
-        var value = attachments
-            .Select(x => new WorklogAttachment
-            {
-                Id = x.Id,
-                WorklogId = Worklog.Id,
-                Name = x.Name,
-                Comment = x.Comment,
-                Data = x.Data,
-            })
-            .ToArray();
-
-        await UpdateWorklogAsync(Worklog with { Attachments = value });
-    }
+    private Task AttachmentsChanged(IEnumerable<WorklogAttachment> attachments)
+        => UpdateWorklogAsync(Worklog.ToUpsertRequest() with { Attachments = [.. attachments] });
 
     private bool IsOpenAttachmentsDialog { get; set; }
 
     private void OpenAttachmentsDialog() => IsOpenAttachmentsDialog = true;
 
-    private async Task UpdateWorklogAsync(Worklog worklog)
-    {
-        Worklog = worklog;
-        await OnEdit.InvokeAsync(worklog);
-    }
+    private Task UpdateWorklogAsync(WorklogUpsertRequest request)
+        => OnEdit.InvokeAsync(request);
 }

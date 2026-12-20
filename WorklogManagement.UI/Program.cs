@@ -4,7 +4,7 @@ using Elastic.Serilog.Sinks;
 using Elastic.Transport;
 using Radzen;
 using Serilog;
-using WorklogManagement.Shared;
+using WorklogManagement.Common;
 using WorklogManagement.UI.Components;
 using WorklogManagement.UI.Components.Pages.CheckIn;
 using WorklogManagement.UI.Components.Pages.Home;

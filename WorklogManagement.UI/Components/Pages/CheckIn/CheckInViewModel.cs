@@ -1,4 +1,6 @@
 ﻿using Radzen;
+using WorklogManagement.Domain.Absences;
+using WorklogManagement.Domain.WorkTimes;
 using WorklogManagement.UI.Calendar;
 using WorklogManagement.UI.Components.Pages.Base;
 using WorklogManagement.UI.Services;
@@ -114,6 +116,23 @@ public class CheckInViewModel(IDataService dataService, INavigationService navig
         }
     }
 
+    public Task<bool> EditWorkTimeAsync(WorkTime workTime, Action<WorkTime> edit)
+    {
+        var draft = new WorkTime
+        {
+            Id = workTime.Id,
+            Type = workTime.Type,
+            Date = workTime.Date,
+            Expected = workTime.Expected,
+            Actual = workTime.Actual,
+            Note = workTime.Note,
+        };
+
+        edit(draft);
+
+        return SaveWorkTimeAsync(draft);
+    }
+
     public async Task<bool> SaveWorkTimeAsync(WorkTime workTime)
     {
         WorkTime savedWorkTime;
@@ -170,6 +189,22 @@ public class CheckInViewModel(IDataService dataService, INavigationService navig
         _popupService.Info($"{CalendarPresentation.WorkTimeLabels[workTime.Type]}-Eintrag wurde gelöscht!");
 
         return true;
+    }
+
+    public Task<bool> EditAbsenceAsync(Absence absence, Action<Absence> edit)
+    {
+        var draft = new Absence
+        {
+            Id = absence.Id,
+            Type = absence.Type,
+            Date = absence.Date,
+            Duration = absence.Duration,
+            Note = absence.Note,
+        };
+
+        edit(draft);
+
+        return SaveAbsenceAsync(draft);
     }
 
     public async Task<bool> SaveAbsenceAsync(Absence absence)

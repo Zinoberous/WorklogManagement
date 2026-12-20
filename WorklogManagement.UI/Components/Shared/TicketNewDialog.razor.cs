@@ -1,8 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
-using WorklogManagement.Shared;
-using WorklogManagement.Data.Tickets;
-using Ticket = WorklogManagement.UI.Tickets.Ticket;
-using TicketAttachment = WorklogManagement.UI.Tickets.TicketAttachment;
+using WorklogManagement.Domain.Tickets;
 
 namespace WorklogManagement.UI.Components.Shared;
 
@@ -23,27 +20,13 @@ public partial class TicketNewDialog
 
     private RefTicket? Ref { get; set; }
 
-    private Ticket? RefTicketSearch
-    {
-        get => Ref is not null ? new Ticket { Id = Ref.Id, Title = Ref.Title, Status = Ref.Status } : null;
-        set => Ref = value is not null ? new RefTicket { Id = value.Id, Title = value.Title, Status = value.Status } : null;
-    }
-
     private string? Description { get; set; }
 
     private IEnumerable<TicketAttachment> Attachments { get; set; } = [];
 
-    private void AttachmentsChanged(IEnumerable<Attachment> attachments)
+    private void AttachmentsChanged(IEnumerable<TicketAttachment> attachments)
     {
-        Attachments = [
-            .. attachments.Select(x => new TicketAttachment
-            {
-                Id = x.Id,
-                Name = x.Name,
-                Comment = x.Comment,
-                Data = x.Data,
-            })
-        ];
+        Attachments = attachments;
     }
 
     private async Task Save()
@@ -54,7 +37,7 @@ public partial class TicketNewDialog
             Title = Title,
             Description = string.IsNullOrWhiteSpace(Description) ? null : Description,
             Status = Status,
-            Attachments = Attachments
+            Attachments = [.. Attachments]
         };
         await OnSave.Invoke(ticket);
         await Close();

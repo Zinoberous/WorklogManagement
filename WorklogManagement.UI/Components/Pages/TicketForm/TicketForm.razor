@@ -52,6 +52,8 @@
                 </FlexFill>
             </FlexCol>
             <AttachmentsDialog
+                TAttachment="TicketAttachment"
+                CreateAttachment="@((name, data) => new TicketAttachment { Name = name, Data = data })"
                 @bind-IsOpen="ViewModel.IsOpenAttachmentsDialog"
                 Title="Anhänge"
                 Attachments="@ViewModel.Attachments"

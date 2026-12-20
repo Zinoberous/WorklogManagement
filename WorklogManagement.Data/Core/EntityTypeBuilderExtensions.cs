@@ -14,9 +14,6 @@ public static class EntityTypeBuilderExtensions
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.RowVersion)
-            .IsRowVersion();
-
         return builder;
     }
 
@@ -26,9 +23,6 @@ public static class EntityTypeBuilderExtensions
         builder.ToTable(tableName, schemaName);
 
         builder.HasKey(x => x.Id);
-
-        builder.Property(x => x.RowVersion)
-            .IsRowVersion();
 
         builder.Property(x => x.Name)
             .IsRequired()
@@ -51,9 +45,6 @@ public static class EntityTypeBuilderExtensions
 
         builder.Property(x => x.Id)
             .ValueGeneratedNever();
-
-        builder.Property(x => x.RowVersion)
-            .IsRowVersion();
 
         builder.Property(x => x.Name)
             .IsRequired()

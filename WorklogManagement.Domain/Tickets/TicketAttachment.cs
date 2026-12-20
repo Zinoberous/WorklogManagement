@@ -4,5 +4,5 @@ namespace WorklogManagement.Domain.Tickets;
 
 public class TicketAttachment : AttachmentEntity
 {
-    public required int TicketId { get; set; }
+    public int TicketId { get; set; }
 }

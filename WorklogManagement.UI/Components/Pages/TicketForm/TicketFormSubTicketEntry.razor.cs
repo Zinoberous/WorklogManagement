@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
-using WorklogManagement.Shared;
+using WorklogManagement.Domain.Tickets;
 
 namespace WorklogManagement.UI.Components.Pages.TicketForm;
 

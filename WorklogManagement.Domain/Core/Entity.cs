@@ -1,8 +1,6 @@
 ﻿namespace WorklogManagement.Domain.Core;
 
-public abstract class Entity : EntityBase
+public abstract class Entity
 {
-    protected Entity(int id) : base(id) { }
-
-    protected Entity() { }
+    public int Id { get; init; }
 }

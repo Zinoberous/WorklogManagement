@@ -1,7 +1,8 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Radzen;
+using WorklogManagement.Domain.Tickets;
 using WorklogManagement.UI.Services;
-using WorklogManagement.Data.Tickets;
+using WorklogManagement.UI.Tickets;
 
 namespace WorklogManagement.UI.Components.Shared;
 

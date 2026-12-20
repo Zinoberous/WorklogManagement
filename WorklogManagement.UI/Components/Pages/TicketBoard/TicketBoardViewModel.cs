@@ -1,8 +1,7 @@
-﻿using WorklogManagement.Shared;
+﻿using WorklogManagement.Domain.Tickets;
 using WorklogManagement.UI.Components.Pages.Base;
+using WorklogManagement.UI.Extensions;
 using WorklogManagement.UI.Services;
-using WorklogManagement.Data.Tickets;
-using Ticket = WorklogManagement.UI.Tickets.Ticket;
 
 namespace WorklogManagement.UI.Components.Pages.TicketBoard;
 
@@ -90,7 +89,7 @@ public class TicketBoardViewModel(IDataService dataService, TimeProvider timePro
 
         try
         {
-            savedTicket = await _dataService.SaveTicketAsync(ticket);
+            savedTicket = await _dataService.SaveTicketAsync(ticket.ToUpsertRequest());
         }
         catch
         {
