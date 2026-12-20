@@ -48,7 +48,7 @@ public partial class YearPicker
 
     private int PageIndex { get; set; }
 
-    private int FirstYearOfPage => PageIndex * ElementsPerPage + FirstYear;
+    private int FirstYearOfPage => (PageIndex * ElementsPerPage) + FirstYear;
     private int LastYearOfPage => FirstYearOfPage + ElementsPerPage - FirstYear;
 
     private bool IsMouseInside { get; set; }

@@ -2,9 +2,6 @@
 
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Text.Json.Serialization.Metadata;
-using WorklogManagement.Domain.Core;
-using WorklogManagement.Domain.Tickets;
 
 namespace WorklogManagement.API;
 
@@ -12,30 +9,7 @@ internal static class ApiJson
 {
     internal static void Configure(JsonSerializerOptions options)
     {
-        var resolver = new DefaultJsonTypeInfoResolver();
-        resolver.Modifiers.Add(ConfigureContract);
-        options.TypeInfoResolverChain.Insert(0, resolver);
         options.Converters.Add(new UtcTimestampConverter());
-    }
-
-    private static void ConfigureContract(JsonTypeInfo typeInfo)
-    {
-        if (typeInfo.Type == typeof(TicketAttachment) &&
-            FindProperty(typeInfo, nameof(TicketAttachment.TicketId)) is { } ticketId)
-        {
-            ticketId.IsRequired = false;
-        }
-
-        if (typeof(AttachmentEntity).IsAssignableFrom(typeInfo.Type) &&
-            FindProperty(typeInfo, nameof(AttachmentEntity.Data)) is { } data)
-        {
-            data.IsRequired = true;
-        }
-    }
-
-    private static JsonPropertyInfo? FindProperty(JsonTypeInfo typeInfo, string name)
-    {
-        return typeInfo.Properties.FirstOrDefault(property => string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase));
     }
 
     private sealed class UtcTimestampConverter : JsonConverter<DateTimeOffset>

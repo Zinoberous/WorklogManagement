@@ -26,7 +26,7 @@ internal sealed partial class WorklogManagementService
             if (yearHolidays != null)
             {
                 var relevantHolidays = yearHolidays
-                    .Where(h => h.Date >= from && h.Date <= to && (h.Counties == null || h.Counties.Contains(federalState)))
+                    .Where(h => h.Date >= from && h.Date <= to && (h.Counties?.Contains(federalState) != false))
                     .Select(x => new Holiday { Date = x.Date, Name = x.LocalName });
 
                 holidays.AddRange(relevantHolidays);

@@ -79,7 +79,7 @@ public partial class DurationPicker
             return;
         }
 
-        if (Value.TotalMinutes - minutes < 0)
+        if (Value.TotalMinutes < minutes)
         {
             await SetValue(MinValue);
         }

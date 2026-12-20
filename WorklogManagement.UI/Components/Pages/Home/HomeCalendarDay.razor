@@ -24,7 +24,7 @@
 
             var note = string.Join("\n", notes);
 
-            <RadzenIcon Icon="@_timeCompensationIcon" title="@GetIconTitle(CalendarEntryLabels[CalendarEntryType.TimeCompensation], duration, note)" />
+            <RadzenIcon Icon="@TimeCompensationIcon" title="@GetIconTitle(CalendarEntryLabels[CalendarEntryType.TimeCompensation], duration, note)" />
         }
         @foreach(var workTime in WorkTimes.Where(x => x.Actual > TimeSpan.Zero).OrderBy(x => x.Type))
         {

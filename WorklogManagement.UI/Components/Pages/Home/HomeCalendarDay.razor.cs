@@ -20,7 +20,7 @@ public partial class HomeCalendarDay
     [Parameter]
     public Holiday? Holiday { get; set; }
 
-    private static readonly string _timeCompensationIcon = "timer_off";
+    private const string TimeCompensationIcon = "timer_off";
 
     private static readonly Dictionary<WorkTimeType, string> _workTimeIcons = new()
     {
